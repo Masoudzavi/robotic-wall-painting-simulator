@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robotic-wall-painting-simulator"
+version = "1.0.0"
+description = "Reproducible educational 6R wall-painting coursework reconstruction: FK/IK, geometric raster planning and deterministic task recovery."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Masoud Esmaeili"}]
+requires-python = ">=3.10"
+keywords = ["robotics", "wall-painting", "kinematics", "robot-manipulator", "python", "inverse-kinematics", "reliability"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2", "matplotlib>=3.8,<4", "Pillow>=10,<13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+wall-painting-demo = "wall_painting.release:main"
+wall-painting-phase1 = "wall_painting.demo:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

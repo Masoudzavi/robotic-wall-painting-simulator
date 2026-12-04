@@ -1,0 +1,33 @@
+# Generated caches and local environment
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+coverage.xml
+.coverage
+htmlcov/
+output/
+outputs/
+dist/
+build/
+
+# Original university materials intentionally excluded from the public repository.
+# Do not commit without verifying all contributors' consent and all asset licenses.
+*.mlx
+*.pptx
+*.docx
+*.iam
+*.ipt
+*.idw
+*.dwg
+*.stp
+*.step
+*.obj
+*.stl

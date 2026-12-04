@@ -1,0 +1,339 @@
+{
+  "report_title": "2026 source-grounded wall-painting coursework reconstruction",
+  "version": "1.0.0",
+  "model": "Uncalibrated 2024 Group 9 standard-DH, six-revolute educational reconstruction",
+  "wall_reference": {
+    "width_m": 0.8,
+    "height_m": 2.8,
+    "y_m": 1.0,
+    "x_min_m_assumption": -0.4
+  },
+  "roller_footprint_width_m_assumption": 0.2,
+  "raster_waypoint_count": 116,
+  "raster_stroke_count": 4,
+  "idealized_geometric_coverage_fraction": 1.0,
+  "one_position_ik_example": {
+    "target_xyz_m": [
+      0.0,
+      1.0,
+      1.4
+    ],
+    "position_only_success": true,
+    "position_error_m": 0.0,
+    "joint_solution_rad": [
+      1.127006,
+      2.313674,
+      -0.764287,
+      1.253874,
+      -1.64147,
+      2.054168
+    ]
+  },
+  "sparse_waypoint_ik": {
+    "checked_sample_waypoints": 12,
+    "sample_successes_position_only": 12,
+    "note": "Independent position IK checks at sparse waypoints; does NOT establish a continuous, oriented, collision-free arm motion.",
+    "records": [
+      {
+        "waypoint_id": 0,
+        "target_xyz_m": [
+          -0.3,
+          1.0,
+          0.0
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 3.691,
+        "joint_configuration_rad": [
+          1.48242,
+          0.98659,
+          -0.82402,
+          1.02483,
+          -1.5537,
+          1.78962
+        ]
+      },
+      {
+        "waypoint_id": 10,
+        "target_xyz_m": [
+          -0.3,
+          1.0,
+          1.0
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 3.661,
+        "joint_configuration_rad": [
+          1.52008,
+          1.87378,
+          -0.79053,
+          1.04509,
+          -2.03535,
+          -3.09939
+        ]
+      },
+      {
+        "waypoint_id": 20,
+        "target_xyz_m": [
+          -0.3,
+          1.0,
+          2.0
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 3.559,
+        "joint_configuration_rad": [
+          1.51416,
+          2.04144,
+          -0.19005,
+          1.12356,
+          -2.0825,
+          -3.09939
+        ]
+      },
+      {
+        "waypoint_id": 31,
+        "target_xyz_m": [
+          -0.1,
+          1.0,
+          2.6
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 5.144,
+        "joint_configuration_rad": [
+          1.22472,
+          2.01905,
+          0.1746,
+          1.33843,
+          -1.75603,
+          -0.35098
+        ]
+      },
+      {
+        "waypoint_id": 41,
+        "target_xyz_m": [
+          -0.1,
+          1.0,
+          1.6
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 3.687,
+        "joint_configuration_rad": [
+          1.4742,
+          2.03515,
+          -0.36859,
+          0.56293,
+          -2.19628,
+          -2.29356
+        ]
+      },
+      {
+        "waypoint_id": 52,
+        "target_xyz_m": [
+          -0.1,
+          1.0,
+          0.5
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 2.927,
+        "joint_configuration_rad": [
+          1.7085,
+          1.42938,
+          -0.73778,
+          -0.09212,
+          -1.98096,
+          -2.3522
+        ]
+      },
+      {
+        "waypoint_id": 62,
+        "target_xyz_m": [
+          0.1,
+          1.0,
+          0.4
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 2.87,
+        "joint_configuration_rad": [
+          1.53057,
+          1.34743,
+          -0.73923,
+          -0.14001,
+          -1.90607,
+          -2.34734
+        ]
+      },
+      {
+        "waypoint_id": 73,
+        "target_xyz_m": [
+          0.1,
+          1.0,
+          1.5
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 3.896,
+        "joint_configuration_rad": [
+          1.52126,
+          1.97953,
+          -0.38808,
+          -0.1486,
+          -2.29226,
+          -2.00963
+        ]
+      },
+      {
+        "waypoint_id": 83,
+        "target_xyz_m": [
+          0.1,
+          1.0,
+          2.5
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 4.998,
+        "joint_configuration_rad": [
+          1.68046,
+          1.8817,
+          0.39502,
+          -0.60826,
+          -2.20295,
+          3.11632
+        ]
+      },
+      {
+        "waypoint_id": 94,
+        "target_xyz_m": [
+          0.3,
+          1.0,
+          2.1
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 8.134,
+        "joint_configuration_rad": [
+          1.34278,
+          1.82651,
+          0.06833,
+          -0.37654,
+          -2.73297,
+          1.86537
+        ]
+      },
+      {
+        "waypoint_id": 104,
+        "target_xyz_m": [
+          0.3,
+          1.0,
+          1.1
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 3.39,
+        "joint_configuration_rad": [
+          1.20358,
+          1.85395,
+          -0.58414,
+          0.21154,
+          -2.16106,
+          -0.46216
+        ]
+      },
+      {
+        "waypoint_id": 115,
+        "target_xyz_m": [
+          0.3,
+          1.0,
+          0.0
+        ],
+        "position_only_ik_success": true,
+        "residual_m": 0.0,
+        "jacobian_condition_number": 3.12,
+        "joint_configuration_rad": [
+          1.28876,
+          1.09504,
+          -0.70434,
+          -0.02191,
+          -1.43144,
+          -0.07925
+        ]
+      }
+    ]
+  },
+  "position_only_joint_samples": {
+    "sampled_waypoints_checked": 116,
+    "waypoints_within_position_tolerance": 116,
+    "tolerance_m": 0.001,
+    "max_position_error_m": 2.28e-07,
+    "max_joint_increment_rad_per_sample": 0.203897,
+    "note": "Position-only joint samples follow Cartesian targets numerically. No tool pose, physical time, motor constraints, collisions, clearance, wall contact or actual painting verified."
+  },
+  "logic_task_scenarios": {
+    "clean": {
+      "status": "COMPLETE",
+      "waypoints_completed": 116,
+      "waypoints_total": 116,
+      "unique_waypoints_executed": 116,
+      "duplicate_waypoints": 0,
+      "strokes_completed": 4,
+      "strokes_total": 4,
+      "idealized_coverage_fraction": 1.0,
+      "virtual_elapsed_s": 39.4,
+      "injected_fault": false,
+      "recovery_occurred": false,
+      "virtual_recovery_s": null,
+      "virtual_clock_not_wall_time": true,
+      "not_actual_robot_execution": true
+    },
+    "fault_and_resume": {
+      "status": "COMPLETE",
+      "waypoints_completed": 116,
+      "waypoints_total": 116,
+      "unique_waypoints_executed": 116,
+      "duplicate_waypoints": 0,
+      "strokes_completed": 4,
+      "strokes_total": 4,
+      "idealized_coverage_fraction": 1.0,
+      "virtual_elapsed_s": 41.4,
+      "injected_fault": true,
+      "recovery_occurred": true,
+      "virtual_recovery_s": 2.0,
+      "virtual_clock_not_wall_time": true,
+      "not_actual_robot_execution": true
+    },
+    "fault_and_halt": {
+      "status": "SAFE_STOP",
+      "waypoints_completed": 48,
+      "waypoints_total": 116,
+      "unique_waypoints_executed": 48,
+      "duplicate_waypoints": 0,
+      "strokes_completed": 1,
+      "strokes_total": 4,
+      "idealized_coverage_fraction": 0.410714,
+      "virtual_elapsed_s": 17.2,
+      "injected_fault": true,
+      "recovery_occurred": false,
+      "virtual_recovery_s": null,
+      "virtual_clock_not_wall_time": true,
+      "not_actual_robot_execution": true
+    }
+  },
+  "interpretation": {
+    "coverage": "Geometric 2D footprint only, assumes every desired sample could be executed",
+    "task": "Deterministic state transitions using a synthetic clock; paint samples are *logical* events",
+    "IK": "Source-derived uncalibrated DH model, position-only IK for all raster samples with sample-wise regularization; no verified continuous-time motion, collision clearance or tool orientation.",
+    "prohibited_conclusions": [
+      "manufacturer-equivalent KUKA kinematics",
+      "paint quality or actual deposition",
+      "collision-free motion",
+      "wall contact force",
+      "hardware readiness",
+      "real recovery-time performance",
+      "dynamic torque compliance"
+    ]
+  }
+}

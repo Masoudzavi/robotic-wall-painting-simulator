@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you reference the 2026 software reconstruction, please cite this repository and separately acknowledge the 2024 university team project."
+title: "Robotic Wall Painting Simulator: Reproducible MSc Coursework Reconstruction"
+authors:
+  - family-names: Esmaeili
+    given-names: Masoud
+version: 1.0.0
+license: MIT
+type: software
+abstract: "Educational source-grounded 6R robot kinematics, idealized wall raster, and logical fault-recovery simulation; not a hardware-ready controller."

@@ -1,0 +1,1367 @@
+[
+  {
+    "at_virtual_s": 0.0,
+    "state": "INIT",
+    "notes": "Synthetic state-machine run; not actuator execution"
+  },
+  {
+    "at_virtual_s": 0.0,
+    "state": "MOVE_TO_PAINT",
+    "stroke_id": 0
+  },
+  {
+    "at_virtual_s": 1.0,
+    "state": "REFILL",
+    "stroke_id": 0,
+    "notes": "Logical paint-refill event; no hardware"
+  },
+  {
+    "at_virtual_s": 7.0,
+    "state": "APPROACH",
+    "stroke_id": 0
+  },
+  {
+    "at_virtual_s": 8.0,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 0,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.0
+    ]
+  },
+  {
+    "at_virtual_s": 8.15,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 1,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.1
+    ]
+  },
+  {
+    "at_virtual_s": 8.3,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 2,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.2
+    ]
+  },
+  {
+    "at_virtual_s": 8.45,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 3,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.3
+    ]
+  },
+  {
+    "at_virtual_s": 8.6,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 4,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.4
+    ]
+  },
+  {
+    "at_virtual_s": 8.75,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 5,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.5
+    ]
+  },
+  {
+    "at_virtual_s": 8.9,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 6,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.6
+    ]
+  },
+  {
+    "at_virtual_s": 9.05,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 7,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.7
+    ]
+  },
+  {
+    "at_virtual_s": 9.2,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 8,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.8
+    ]
+  },
+  {
+    "at_virtual_s": 9.35,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 9,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      0.9
+    ]
+  },
+  {
+    "at_virtual_s": 9.5,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 10,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "at_virtual_s": 9.65,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 11,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.1
+    ]
+  },
+  {
+    "at_virtual_s": 9.8,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 12,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.2
+    ]
+  },
+  {
+    "at_virtual_s": 9.95,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 13,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.3
+    ]
+  },
+  {
+    "at_virtual_s": 10.1,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 14,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.4
+    ]
+  },
+  {
+    "at_virtual_s": 10.25,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 15,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.5
+    ]
+  },
+  {
+    "at_virtual_s": 10.4,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 16,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.6
+    ]
+  },
+  {
+    "at_virtual_s": 10.55,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 17,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.7
+    ]
+  },
+  {
+    "at_virtual_s": 10.7,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 18,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.8
+    ]
+  },
+  {
+    "at_virtual_s": 10.85,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 19,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      1.9
+    ]
+  },
+  {
+    "at_virtual_s": 11.0,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 20,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.0
+    ]
+  },
+  {
+    "at_virtual_s": 11.15,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 21,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.1
+    ]
+  },
+  {
+    "at_virtual_s": 11.3,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 22,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.2
+    ]
+  },
+  {
+    "at_virtual_s": 11.45,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 23,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.3
+    ]
+  },
+  {
+    "at_virtual_s": 11.6,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 24,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.4
+    ]
+  },
+  {
+    "at_virtual_s": 11.75,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 25,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.5
+    ]
+  },
+  {
+    "at_virtual_s": 11.9,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 26,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.6
+    ]
+  },
+  {
+    "at_virtual_s": 12.05,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 27,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.7
+    ]
+  },
+  {
+    "at_virtual_s": 12.2,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 28,
+    "stroke_id": 0,
+    "wall_xyz_m": [
+      -0.3,
+      1.0,
+      2.8
+    ]
+  },
+  {
+    "at_virtual_s": 12.35,
+    "state": "RETRACT",
+    "stroke_id": 0
+  },
+  {
+    "at_virtual_s": 13.35,
+    "state": "APPROACH",
+    "stroke_id": 1
+  },
+  {
+    "at_virtual_s": 14.35,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 29,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.8
+    ]
+  },
+  {
+    "at_virtual_s": 14.5,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 30,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.7
+    ]
+  },
+  {
+    "at_virtual_s": 14.65,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 31,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.6
+    ]
+  },
+  {
+    "at_virtual_s": 14.8,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 32,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.5
+    ]
+  },
+  {
+    "at_virtual_s": 14.95,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 33,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.4
+    ]
+  },
+  {
+    "at_virtual_s": 15.1,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 34,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.3
+    ]
+  },
+  {
+    "at_virtual_s": 15.25,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 35,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.2
+    ]
+  },
+  {
+    "at_virtual_s": 15.4,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 36,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.1
+    ]
+  },
+  {
+    "at_virtual_s": 15.55,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 37,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      2.0
+    ]
+  },
+  {
+    "at_virtual_s": 15.7,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 38,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.9
+    ]
+  },
+  {
+    "at_virtual_s": 15.85,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 39,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.8
+    ]
+  },
+  {
+    "at_virtual_s": 16.0,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 40,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.7
+    ]
+  },
+  {
+    "at_virtual_s": 16.15,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 41,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.6
+    ]
+  },
+  {
+    "at_virtual_s": 16.3,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 42,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.5
+    ]
+  },
+  {
+    "at_virtual_s": 16.45,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 43,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.4
+    ]
+  },
+  {
+    "at_virtual_s": 16.6,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 44,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.3
+    ]
+  },
+  {
+    "at_virtual_s": 16.75,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 45,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.2
+    ]
+  },
+  {
+    "at_virtual_s": 16.9,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 46,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.1
+    ]
+  },
+  {
+    "at_virtual_s": 17.05,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 47,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "at_virtual_s": 17.2,
+    "state": "SAFE_STOP",
+    "waypoint_id": 48,
+    "reason": "Injected localization-loss scenario"
+  },
+  {
+    "at_virtual_s": 17.2,
+    "state": "RECOVERY",
+    "waypoint_id": 48,
+    "notes": "Synthetic recovery, no physical motion"
+  },
+  {
+    "at_virtual_s": 19.2,
+    "state": "RESUME",
+    "waypoint_id": 48
+  },
+  {
+    "at_virtual_s": 19.2,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 48,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.9
+    ]
+  },
+  {
+    "at_virtual_s": 19.35,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 49,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.8
+    ]
+  },
+  {
+    "at_virtual_s": 19.5,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 50,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.7
+    ]
+  },
+  {
+    "at_virtual_s": 19.65,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 51,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.6
+    ]
+  },
+  {
+    "at_virtual_s": 19.8,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 52,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.5
+    ]
+  },
+  {
+    "at_virtual_s": 19.95,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 53,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.4
+    ]
+  },
+  {
+    "at_virtual_s": 20.1,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 54,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.3
+    ]
+  },
+  {
+    "at_virtual_s": 20.25,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 55,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.2
+    ]
+  },
+  {
+    "at_virtual_s": 20.4,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 56,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.1
+    ]
+  },
+  {
+    "at_virtual_s": 20.55,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 57,
+    "stroke_id": 1,
+    "wall_xyz_m": [
+      -0.1,
+      1.0,
+      0.0
+    ]
+  },
+  {
+    "at_virtual_s": 20.7,
+    "state": "RETRACT",
+    "stroke_id": 1
+  },
+  {
+    "at_virtual_s": 21.7,
+    "state": "MOVE_TO_PAINT",
+    "stroke_id": 2
+  },
+  {
+    "at_virtual_s": 22.7,
+    "state": "REFILL",
+    "stroke_id": 2,
+    "notes": "Logical paint-refill event; no hardware"
+  },
+  {
+    "at_virtual_s": 28.7,
+    "state": "APPROACH",
+    "stroke_id": 2
+  },
+  {
+    "at_virtual_s": 29.7,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 58,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.0
+    ]
+  },
+  {
+    "at_virtual_s": 29.85,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 59,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.1
+    ]
+  },
+  {
+    "at_virtual_s": 30.0,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 60,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.2
+    ]
+  },
+  {
+    "at_virtual_s": 30.15,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 61,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.3
+    ]
+  },
+  {
+    "at_virtual_s": 30.3,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 62,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.4
+    ]
+  },
+  {
+    "at_virtual_s": 30.45,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 63,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.5
+    ]
+  },
+  {
+    "at_virtual_s": 30.6,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 64,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.6
+    ]
+  },
+  {
+    "at_virtual_s": 30.75,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 65,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.7
+    ]
+  },
+  {
+    "at_virtual_s": 30.9,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 66,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.8
+    ]
+  },
+  {
+    "at_virtual_s": 31.05,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 67,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      0.9
+    ]
+  },
+  {
+    "at_virtual_s": 31.2,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 68,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "at_virtual_s": 31.35,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 69,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.1
+    ]
+  },
+  {
+    "at_virtual_s": 31.5,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 70,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.2
+    ]
+  },
+  {
+    "at_virtual_s": 31.65,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 71,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.3
+    ]
+  },
+  {
+    "at_virtual_s": 31.8,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 72,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.4
+    ]
+  },
+  {
+    "at_virtual_s": 31.95,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 73,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.5
+    ]
+  },
+  {
+    "at_virtual_s": 32.1,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 74,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.6
+    ]
+  },
+  {
+    "at_virtual_s": 32.25,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 75,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.7
+    ]
+  },
+  {
+    "at_virtual_s": 32.4,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 76,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.8
+    ]
+  },
+  {
+    "at_virtual_s": 32.55,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 77,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      1.9
+    ]
+  },
+  {
+    "at_virtual_s": 32.7,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 78,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.0
+    ]
+  },
+  {
+    "at_virtual_s": 32.85,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 79,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.1
+    ]
+  },
+  {
+    "at_virtual_s": 33.0,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 80,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.2
+    ]
+  },
+  {
+    "at_virtual_s": 33.15,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 81,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.3
+    ]
+  },
+  {
+    "at_virtual_s": 33.3,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 82,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.4
+    ]
+  },
+  {
+    "at_virtual_s": 33.45,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 83,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.5
+    ]
+  },
+  {
+    "at_virtual_s": 33.6,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 84,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.6
+    ]
+  },
+  {
+    "at_virtual_s": 33.75,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 85,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.7
+    ]
+  },
+  {
+    "at_virtual_s": 33.9,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 86,
+    "stroke_id": 2,
+    "wall_xyz_m": [
+      0.1,
+      1.0,
+      2.8
+    ]
+  },
+  {
+    "at_virtual_s": 34.05,
+    "state": "RETRACT",
+    "stroke_id": 2
+  },
+  {
+    "at_virtual_s": 35.05,
+    "state": "APPROACH",
+    "stroke_id": 3
+  },
+  {
+    "at_virtual_s": 36.05,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 87,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.8
+    ]
+  },
+  {
+    "at_virtual_s": 36.2,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 88,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.7
+    ]
+  },
+  {
+    "at_virtual_s": 36.35,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 89,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.6
+    ]
+  },
+  {
+    "at_virtual_s": 36.5,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 90,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.5
+    ]
+  },
+  {
+    "at_virtual_s": 36.65,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 91,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.4
+    ]
+  },
+  {
+    "at_virtual_s": 36.8,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 92,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.3
+    ]
+  },
+  {
+    "at_virtual_s": 36.95,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 93,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.2
+    ]
+  },
+  {
+    "at_virtual_s": 37.1,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 94,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.1
+    ]
+  },
+  {
+    "at_virtual_s": 37.25,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 95,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      2.0
+    ]
+  },
+  {
+    "at_virtual_s": 37.4,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 96,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.9
+    ]
+  },
+  {
+    "at_virtual_s": 37.55,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 97,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.8
+    ]
+  },
+  {
+    "at_virtual_s": 37.7,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 98,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.7
+    ]
+  },
+  {
+    "at_virtual_s": 37.85,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 99,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.6
+    ]
+  },
+  {
+    "at_virtual_s": 38.0,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 100,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.5
+    ]
+  },
+  {
+    "at_virtual_s": 38.15,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 101,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.4
+    ]
+  },
+  {
+    "at_virtual_s": 38.3,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 102,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.3
+    ]
+  },
+  {
+    "at_virtual_s": 38.45,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 103,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.2
+    ]
+  },
+  {
+    "at_virtual_s": 38.6,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 104,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.1
+    ]
+  },
+  {
+    "at_virtual_s": 38.75,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 105,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "at_virtual_s": 38.9,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 106,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.9
+    ]
+  },
+  {
+    "at_virtual_s": 39.05,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 107,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.8
+    ]
+  },
+  {
+    "at_virtual_s": 39.2,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 108,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.7
+    ]
+  },
+  {
+    "at_virtual_s": 39.35,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 109,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.6
+    ]
+  },
+  {
+    "at_virtual_s": 39.5,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 110,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.5
+    ]
+  },
+  {
+    "at_virtual_s": 39.65,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 111,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.4
+    ]
+  },
+  {
+    "at_virtual_s": 39.8,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 112,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.3
+    ]
+  },
+  {
+    "at_virtual_s": 39.95,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 113,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.2
+    ]
+  },
+  {
+    "at_virtual_s": 40.1,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 114,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.1
+    ]
+  },
+  {
+    "at_virtual_s": 40.25,
+    "state": "PAINT_SAMPLE",
+    "waypoint_id": 115,
+    "stroke_id": 3,
+    "wall_xyz_m": [
+      0.3,
+      1.0,
+      0.0
+    ]
+  },
+  {
+    "at_virtual_s": 40.4,
+    "state": "RETRACT",
+    "stroke_id": 3
+  },
+  {
+    "at_virtual_s": 41.4,
+    "state": "COMPLETE",
+    "notes": "Logical task complete, not a painted real wall"
+  }
+]

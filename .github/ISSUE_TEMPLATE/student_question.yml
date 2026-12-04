@@ -1,0 +1,24 @@
+name: Student question
+description: Ask about a robotics/mechatronics learning topic in this repository.
+title: "[Learning] "
+labels: [documentation]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: What are you trying to understand?
+      description: Link the lesson or function and describe where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: attempted
+    attributes:
+      label: What have you tried?
+      description: Include a small code snippet or expected calculation (no private files).
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Educational scope
+      options:
+        - label: I understand this project is a software demonstrator, not a physical robot controller.
+          required: true

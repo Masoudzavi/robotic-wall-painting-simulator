@@ -1,0 +1,59 @@
+# Start here — learn 6R robotics through a wall-painting case study
+
+**Audience:** MSc robotics and mechatronics students familiar with basic matrices and Python.  
+**Format:** short explanations, executable examples, tests, and exercises.  
+**Status:** educational numerical reconstruction; **no physical robot or paint control**.
+
+## What you will learn
+
+1. Model a six-revolute-joint (6R) serial robot using Denavit–Hartenberg parameters.
+2. Compute end-effector transformations, translational Jacobians, and inverse kinematics.
+3. Plan a serpentine Cartesian raster of *target points* and quantify **idealized** coverage.
+4. Test logical state machines for simulated faults and recoveries.
+5. Distinguish numerically consistent code from a physically feasible industrial robot application.
+
+## Get running — about 15 minutes
+
+You need Python 3.10+ and Git. From the repository directory:
+
+Create and activate a virtual environment:
+
+```powershell
+# Windows PowerShell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe examples/01_forward_kinematics.py
+.\.venv\Scripts\python.exe examples/02_wall_coverage.py
+.\.venv\Scripts\python.exe examples/03_fault_recovery.py
+```
+
+For macOS/Linux, use `python3 -m venv .venv` and replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`. You can also activate the environment and use `python` directly.
+
+Generate the full reproducible set of metrics, figures and animations with:
+
+```bash
+python -m wall_painting.release --out docs
+```
+
+The **Python code is the calculation engine**, and the static website in `docs/` is a separately implemented visualization. GitHub Pages does not execute Python on the server.
+
+## Suggested learning sequence
+
+| Time | Learning module | Try this |
+|---|---|---|
+| 15 min | [1. DH and forward kinematics](01_KINEMATICS.md) | Change one joint and compare XYZ |
+| 20 min | [2. Inverse kinematics](02_INVERSE_KINEMATICS.md) | Attempt an unreachable target |
+| 20 min | [3. Raster coverage](03_COVERAGE.md) | Change assumed roller width |
+| 15 min | [4. Logical fault recovery](04_FAULT_RECOVERY.md) | Interrupt at a selected waypoint |
+| Ongoing | [Verification exercises](EXERCISES.md) | Add a regression test |
+
+## What not to conclude
+
+- The source-derived DH model is **not** a calibrated model of the KUKA KR 20 R3100.
+- Solving *position-only* IK at 116 points is **not** equivalent to collision-free, continuous 6D robot painting.
+- A 100% rectangular footprint is **not** verified paint deposition or uniformity.
+- `SAFE_STOP` and `RECOVERY` are names of **software events**, not certified hardware safety functions.
+- The 2024 course materials and 2026 reconstruction are separately credited in [ATTRIBUTION.md](../../ATTRIBUTION.md).
+
+For technical interview preparation, explain **what you tested, what you assumed, and what you would validate next**.
