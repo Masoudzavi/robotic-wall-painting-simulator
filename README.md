@@ -21,6 +21,22 @@ This animated arm is **numerically following Cartesian positions only** on the u
 
 **Project objective:** reconstruct and test parts of a 2024 MSc Robot Mechanics group study of a roller-based robotic wall-painting system. The historical coursework examined manipulator selection, a DH model, conceptual paint/refill operations, task trajectories, Inventor joint dynamics and proposed sensors. The modern Python code implements independently testable computations, while separating unverified ideas and assumptions.
 
+## Research Gallery v2
+
+The [Research Gallery](https://masoudzavi.github.io/robotic-wall-painting-simulator/research.html) uses eight new figures to explain the 2024 coursework's forward kinematics, workspace sampling, and joint and Cartesian waypoint tables. The figures come from the 2026 AI-assisted Python reconstruction. The [historical waypoint studies](docs/learn/07_JOINT_TRAJECTORIES.md) and the modern 116-target raster are separate numerical examples.
+
+![Sampled end-frame workspace, reference arm pose, and historical target points](docs/media/research/04_workspace_targets.png)
+
+The workspace examples sample 3,420 end-frame positions in 3D and project 4,307 samples onto the X–Z axes with the first joint fixed. The trajectory examples interpolate six waypoint sets over five assumed seconds, with zero velocity at each knot. The [model comparison](docs/learn/05_SOURCE_MODELS.md) retains the 453 mm and 153 mm final-link offsets and the alternate twist signs as separate historical variants. MATLAB output equivalence, hardware calibration, collision clearance, and force and torque behavior remain unverified. See the [source audit](docs/original_coursework/PROVENANCE_AND_RIGHTS.md).
+
+```bash
+python -m wall_painting.research_gallery --out docs
+```
+
+Browse the [numerical data](docs/data/research/), [eight figures](docs/media/research/), or the [extended learning path](docs/learn/START_HERE.md#historical-workspace-and-trajectory-lessons). To preview the gallery on your branch, serve `docs/` locally and open `research.html`.
+
+The [joint-limit compatibility report](docs/data/research/joint_limit_compatibility.json) identifies 10 angles outside the historical workspace study bounds. It compares two coursework records in their recorded degree convention. Physical KUKA feasibility would require a calibrated model and verified limits. The joint and Cartesian examples interpolate separate waypoint tables.
+
 ## Results: verified computational outputs
 
 All numbers below are produced by `python -m wall_painting.release --out docs` and committed in [`docs/data/metrics.json`](docs/data/metrics.json):

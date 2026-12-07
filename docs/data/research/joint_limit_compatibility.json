@@ -1,0 +1,109 @@
+{
+  "scope": "Recorded coursework angles compared with workspace study bounds in degrees. Physical joint limits and coordinate conventions remain unverified.",
+  "workspace_ranges_deg": [
+    [
+      -185.0,
+      185.0
+    ],
+    [
+      -175.0,
+      60.0
+    ],
+    [
+      -30.0,
+      260.0
+    ],
+    [
+      -350.0,
+      350.0
+    ],
+    [
+      -130.0,
+      130.0
+    ],
+    [
+      -350.0,
+      350.0
+    ]
+  ],
+  "waypoints_checked": [
+    "A",
+    "S",
+    "B",
+    "O",
+    "C",
+    "H"
+  ],
+  "outside_range": [
+    {
+      "waypoint": "A",
+      "joint": 2,
+      "angle_deg": 141.383,
+      "bound": "upper",
+      "bound_deg": 60.0
+    },
+    {
+      "waypoint": "S",
+      "joint": 2,
+      "angle_deg": 177.181,
+      "bound": "upper",
+      "bound_deg": 60.0
+    },
+    {
+      "waypoint": "B",
+      "joint": 2,
+      "angle_deg": 118.78,
+      "bound": "upper",
+      "bound_deg": 60.0
+    },
+    {
+      "waypoint": "B",
+      "joint": 3,
+      "angle_deg": -41.927,
+      "bound": "lower",
+      "bound_deg": -30.0
+    },
+    {
+      "waypoint": "O",
+      "joint": 2,
+      "angle_deg": 171.978,
+      "bound": "upper",
+      "bound_deg": 60.0
+    },
+    {
+      "waypoint": "O",
+      "joint": 3,
+      "angle_deg": -110.83,
+      "bound": "lower",
+      "bound_deg": -30.0
+    },
+    {
+      "waypoint": "C",
+      "joint": 2,
+      "angle_deg": 116.351,
+      "bound": "upper",
+      "bound_deg": 60.0
+    },
+    {
+      "waypoint": "C",
+      "joint": 3,
+      "angle_deg": -43.375,
+      "bound": "lower",
+      "bound_deg": -30.0
+    },
+    {
+      "waypoint": "H",
+      "joint": 2,
+      "angle_deg": 171.596,
+      "bound": "upper",
+      "bound_deg": 60.0
+    },
+    {
+      "waypoint": "H",
+      "joint": 3,
+      "angle_deg": -113.311,
+      "bound": "lower",
+      "bound_deg": -30.0
+    }
+  ]
+}

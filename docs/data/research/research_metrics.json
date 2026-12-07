@@ -1,0 +1,27 @@
+{
+  "generated_by": "python -m wall_painting.research_gallery --out docs",
+  "research_basis": "2024 Group 9 MATLAB Live Scripts (parameter and waypoint reference)",
+  "interpretation": "independent source-informed numerical reconstruction, not validated KUKA/Inventor/painting data",
+  "workspace_sample_count": 3420,
+  "xz_sample_count": 4307,
+  "joint_waypoint_count": 6,
+  "joint_time_samples": 501,
+  "cartesian_time_samples": 501,
+  "source_variants_FK_m": {
+    "course_453": [
+      3.0084728317471123,
+      1.3731884182703895,
+      -0.6137763840570818
+    ],
+    "report_153": [
+      2.7338875963642084,
+      1.2648064933901102,
+      -0.5603319562000937
+    ],
+    "alternate_twists": [
+      2.870187200306316,
+      1.308704769316747,
+      2.028054969144994
+    ]
+  }
+}

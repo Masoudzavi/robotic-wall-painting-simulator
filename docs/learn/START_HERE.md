@@ -57,3 +57,16 @@ The **Python code is the calculation engine**, and the static website in `docs/`
 - The 2024 course materials and 2026 reconstruction are separately credited in [ATTRIBUTION.md](../../ATTRIBUTION.md).
 
 For technical interview preparation, explain **what you tested, what you assumed, and what you would validate next**.
+
+## Historical workspace and trajectory lessons
+
+Follow the 2024 waypoint and workspace examples through the 2026 Python reconstruction. Each lesson pairs a figure with a calculation you can reproduce and an exercise that tests one assumption.
+
+5. [DH source variants and forward kinematics](05_SOURCE_MODELS.md)
+6. [3D workspace sampling and X–Z projection](06_WORKSPACE.md)
+7. [Joint position, velocity and acceleration](07_JOINT_TRAJECTORIES.md)
+8. [Cartesian interpolation and path geometry](08_CARTESIAN_TRAJECTORIES.md)
+9. [Numerical verification and traceability](09_VERIFICATION.md)
+10. [Further research toward physical validation](10_FURTHER_RESEARCH.md)
+
+[Research Gallery](https://masoudzavi.github.io/robotic-wall-painting-simulator/research.html) · [Glossary](GLOSSARY.md)
