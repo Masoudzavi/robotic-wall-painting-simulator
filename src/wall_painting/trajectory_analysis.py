@@ -17,7 +17,7 @@ from numbers import Integral
 import numpy as np
 
 from .trajectory import cubic_joint_trajectory
-from .workspace_analysis import PRECISION_POINTS_M
+from .workspace_analysis import JOINT_LIMITS_DEG, PRECISION_POINTS_M
 
 WAYPOINT_ORDER = ("A", "S", "B", "O", "C", "H")
 # Historical values [degrees] from "Path Planning dg.mlx". Rows=A,S,B,O,C,H.
@@ -35,6 +35,36 @@ JOINT_WAYPOINTS_DEG = np.asarray(
 CARTESIAN_WAYPOINTS_M = np.asarray(
     [PRECISION_POINTS_M[x] for x in WAYPOINT_ORDER], dtype=float
 )
+
+
+def joint_limit_compatibility() -> dict:
+    """Compare the recorded waypoint angles with the inclusive workspace bounds."""
+    outside_range = []
+    for waypoint, angles in zip(WAYPOINT_ORDER, JOINT_WAYPOINTS_DEG, strict=True):
+        for joint, (angle, (lower, upper)) in enumerate(
+            zip(angles, JOINT_LIMITS_DEG, strict=True), start=1
+        ):
+            if lower <= angle <= upper:
+                continue
+            below = angle < lower
+            outside_range.append(
+                {
+                    "waypoint": waypoint,
+                    "joint": joint,
+                    "angle_deg": float(angle),
+                    "bound": "lower" if below else "upper",
+                    "bound_deg": float(lower if below else upper),
+                }
+            )
+    return {
+        "scope": (
+            "Recorded coursework angles compared with workspace study bounds in degrees. "
+            "Physical joint limits and coordinate conventions remain unverified."
+        ),
+        "workspace_ranges_deg": JOINT_LIMITS_DEG.tolist(),
+        "waypoints_checked": list(WAYPOINT_ORDER),
+        "outside_range": outside_range,
+    }
 
 
 def piecewise_stop_cubic(
@@ -82,8 +112,10 @@ def piecewise_stop_cubic(
 
 
 def joint_trajectory():
+    """Interpolate the historical joint waypoint table in degrees."""
     return piecewise_stop_cubic(JOINT_WAYPOINTS_DEG)
 
 
 def cartesian_trajectory():
+    """Interpolate the independent Cartesian waypoint table in metres."""
     return piecewise_stop_cubic(CARTESIAN_WAYPOINTS_M)

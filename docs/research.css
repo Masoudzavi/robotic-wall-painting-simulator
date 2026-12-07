@@ -51,10 +51,52 @@ button:disabled {
   line-height: 1.5;
 }
 
+.compatibility-section {
+  padding-bottom: 48px;
+  scroll-margin-top: 85px;
+}
+
+.compatibility-section h2 {
+  margin-top: 0;
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -.025em;
+}
+
+.compatibility-section summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.compatibility-section table {
+  margin-top: 14px;
+  width: 100%;
+  max-width: 580px;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compatibility-section caption {
+  text-align: left;
+  color: var(--soft);
+  padding-bottom: 8px;
+}
+
+.compatibility-section th, .compatibility-section td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.fineprint a { text-decoration: underline; }
+
 @media (max-width: 650px) {
   .chart-wrap { padding-inline: 10px; }
   .controls, .explorer-top { padding-inline: 16px; }
   #figure-dialog { max-width: 96vw; padding: 16px; }
+  .compatibility-section .callout { padding-inline: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

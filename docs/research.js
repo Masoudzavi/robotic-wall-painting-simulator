@@ -52,6 +52,31 @@ let view = views.joint;
 let sample = 0;
 let timer;
 
+const compatibilityDownload = document.querySelector('#compatibility-download');
+const compatibilityTable = document.querySelector('#compatibility-table');
+const compatibilityStatus = document.querySelector('#compatibility-status');
+
+fetch(compatibilityDownload.href)
+  .then(response => {
+    if (!response.ok) throw new Error('Compatibility report download failed');
+    return response.json();
+  })
+  .then(report => {
+    const body = compatibilityTable.tBodies[0];
+    for (const entry of report.outside_range) {
+      const row = body.insertRow();
+      const bound = entry.bound_deg > 0 ? `+${entry.bound_deg}` : entry.bound_deg;
+      for (const value of [entry.waypoint, entry.joint, entry.angle_deg, `${bound} ${entry.bound}`]) {
+        row.insertCell().textContent = String(value);
+      }
+    }
+    compatibilityTable.hidden = false;
+    compatibilityStatus.hidden = true;
+  })
+  .catch(() => {
+    compatibilityStatus.textContent = 'The comparison table could not be loaded. Open the downloadable JSON or serve this page over HTTP.';
+  });
+
 function renderChart(rows, labels) {
   if (!context) return;
   const {width, height} = canvas.getBoundingClientRect();

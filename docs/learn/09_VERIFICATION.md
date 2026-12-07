@@ -25,6 +25,12 @@ These two regeneration commands manage **different result sets**: the historical
 
 The new gallery writes CSV files to `docs/data/research` and eight figures to `docs/media/research`. Visualizations and numerical claims must be regenerated together.
 
+## Verify compatibility between historical sources
+
+The [generated report](../data/research/joint_limit_compatibility.json) compares the joint waypoint angles with the declared bounds from the workspace study. Joint 2 exceeds +60° at every waypoint. Joint 3 falls below −30° at B, O, C, and H. Reproducing a smooth trajectory through the source values and checking those values against a second source are separate tests.
+
+The discrepancies are between two historical coursework conventions. Their cause and the mapping to calibrated KUKA joint coordinates remain unresolved. The report applies to the joint waypoint table. The Cartesian reconstruction interpolates its own XYZ targets independently.
+
 ## Interpreting a reproduced plot
 
 For each figure, ask:

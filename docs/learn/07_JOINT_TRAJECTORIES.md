@@ -28,19 +28,31 @@ Position and velocity are continuous at the waypoints, with zero velocity at eve
 - Middle: **angular velocity**, degrees/s. It returns to zero at each integer-second knot.
 - Bottom: **angular acceleration**, degrees/s². Abrupt transitions at knots mean this is not a jerk-limited drive trajectory.
 
-The source joint angles are not checked against the real robot manufacturer's limits. Even a mathematically smooth curve cannot be used directly on a physical robot without validation.
+## Compare the waypoints with the workspace study
+
+The [joint waypoint table](../../src/wall_painting/trajectory_analysis.py) and [workspace study](../../src/wall_painting/workspace_analysis.py) came from separate coursework scripts. Compare each recorded angle with the corresponding lower and upper bounds in the workspace table, using degrees and including the bounds themselves. Keep the angles as recorded so the comparison exposes differences between the sources.
+
+| Joint | Workspace study bound exceeded | Affected waypoints |
+|---|---|---|
+| 2 | Above the +60° upper bound | A, S, B, O, C, H |
+| 3 | Below the −30° lower bound | B, O, C, H |
+
+For example, waypoint B records 118.780° for joint 2 and −41.927° for joint 3. The [generated compatibility report](../data/research/joint_limit_compatibility.json) lists all 10 out-of-range angles. The two sets of historical values have yet to be reconciled in a shared joint convention. Assessing KUKA hardware feasibility requires verified manufacturer limits and a mapping of the coursework joint frames, signs, and zero positions to the physical robot.
+
+This joint-space example interpolates the six recorded joint configurations. [Lesson 8](08_CARTESIAN_TRAJECTORIES.md) independently interpolates a separate table of XYZ coordinates. The shared waypoint labels do not establish an FK or IK correspondence between those two examples.
 
 ## Reproduce in Python
 
 ```python
 from wall_painting.trajectory_analysis import (
-    JOINT_WAYPOINTS_DEG, joint_trajectory, piecewise_stop_cubic,
+    JOINT_WAYPOINTS_DEG, joint_limit_compatibility, joint_trajectory, piecewise_stop_cubic,
 )
 
 t, q, qdot, qddot = joint_trajectory()
 print(q.shape, t[0], t[-1])  # (501, 6), 0.0, 5.0
 print('A configuration:', JOINT_WAYPOINTS_DEG[0])
 print('H configuration:', JOINT_WAYPOINTS_DEG[-1])
+print(joint_limit_compatibility()['outside_range'])
 ```
 
 ### Student exercises

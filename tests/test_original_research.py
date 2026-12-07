@@ -6,6 +6,7 @@ import json
 import numpy as np
 import pytest
 
+from wall_painting import trajectory_analysis
 from wall_painting.kinematics import LEGACY_DH_SI, forward_kinematics
 from wall_painting.model_variants import VARIANTS, get_variant
 from wall_painting.trajectory_analysis import (
@@ -109,6 +110,40 @@ def test_cubic_samples_hit_every_historical_joint_configuration():
         np.testing.assert_allclose(v[i * 100], 0, atol=1e-9)
 
 
+def test_joint_limit_compatibility_reports_each_affected_waypoint_and_joint():
+    report = trajectory_analysis.joint_limit_compatibility()
+    assert report["waypoints_checked"] == ["A", "S", "B", "O", "C", "H"]
+    assert report["workspace_ranges_deg"][1:3] == [[-175, 60], [-30, 260]]
+    assert [
+        (
+            entry["waypoint"],
+            entry["joint"],
+            entry["angle_deg"],
+            entry["bound"],
+            entry["bound_deg"],
+        )
+        for entry in report["outside_range"]
+    ] == [
+        ("A", 2, 141.383, "upper", 60),
+        ("S", 2, 177.181, "upper", 60),
+        ("B", 2, 118.780, "upper", 60),
+        ("B", 3, -41.927, "lower", -30),
+        ("O", 2, 171.978, "upper", 60),
+        ("O", 3, -110.830, "lower", -30),
+        ("C", 2, 116.351, "upper", 60),
+        ("C", 3, -43.375, "lower", -30),
+        ("H", 2, 171.596, "upper", 60),
+        ("H", 3, -113.311, "lower", -30),
+    ]
+
+
+def test_joint_limit_compatibility_treats_study_bounds_as_inclusive(monkeypatch):
+    bounds = trajectory_analysis.JOINT_LIMITS_DEG
+    at_bounds = np.tile(bounds.T, (3, 1))
+    monkeypatch.setattr(trajectory_analysis, "JOINT_WAYPOINTS_DEG", at_bounds)
+    assert trajectory_analysis.joint_limit_compatibility()["outside_range"] == []
+
+
 def test_xyz_cubic_interpolation_derivatives_and_shapes():
     t, p, v, a = cartesian_trajectory()
     assert p.shape == v.shape == a.shape == (501, 3)
@@ -146,6 +181,10 @@ def test_gallery_regeneration(tmp_path):
     assert meta["xz_sample_count"] == 4307
     assert len(list((tmp_path / "docs/media/research").glob("*.png"))) == 8
     data = tmp_path / "docs/data/research"
+    report = json.loads(
+        (data / "joint_limit_compatibility.json").read_text(encoding="utf-8")
+    )
+    assert report == trajectory_analysis.joint_limit_compatibility()
     for name, count in {
         "workspace_full": 3420,
         "workspace_xz": 4307,

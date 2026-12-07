@@ -35,6 +35,8 @@ python -m wall_painting.research_gallery --out docs
 
 Browse the [numerical data](docs/data/research/), [eight figures](docs/media/research/), or the [extended learning path](docs/learn/START_HERE.md#historical-workspace-and-trajectory-lessons). To preview the gallery on your branch, serve `docs/` locally and open `research.html`.
 
+The [joint-limit compatibility report](docs/data/research/joint_limit_compatibility.json) identifies 10 angles outside the historical workspace study bounds. It compares two coursework records in their recorded degree convention. Physical KUKA feasibility would require a calibrated model and verified limits. The joint and Cartesian examples interpolate separate waypoint tables.
+
 ## Results: verified computational outputs
 
 All numbers below are produced by `python -m wall_painting.release --out docs` and committed in [`docs/data/metrics.json`](docs/data/metrics.json):

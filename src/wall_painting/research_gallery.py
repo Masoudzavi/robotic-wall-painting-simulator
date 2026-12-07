@@ -23,6 +23,7 @@ from .trajectory_analysis import (
     JOINT_WAYPOINTS_DEG,
     WAYPOINT_ORDER,
     cartesian_trajectory,
+    joint_limit_compatibility,
     joint_trajectory,
 )
 from .workspace_analysis import PRECISION_POINTS_M, reference_skeleton, workspace_sample
@@ -97,6 +98,9 @@ def regenerate(out: Path):
     data = out / "data" / "research"
     media.mkdir(parents=True, exist_ok=True)
     data.mkdir(parents=True, exist_ok=True)
+    (data / "joint_limit_compatibility.json").write_text(
+        json.dumps(joint_limit_compatibility(), indent=2) + "\n", encoding="utf-8"
+    )
     xyz, q = workspace_sample(mode="full")
     xz, qxz = workspace_sample(mode="xz")
     t, jp, jv, ja = joint_trajectory()
