@@ -159,8 +159,6 @@ function init(){
   $('#roller-width').addEventListener('change',e=>{model.roller=Number(e.target.value);resetCoverage();});
   $('#speed').addEventListener('input',e=>{$('#speed-label').textContent=`${e.target.value}×`;});
   $('#joint-reset').addEventListener('click',()=>{joints=[83,106,22,96,-109,-132];joints.forEach((q,i)=>{ $(`#q${i}`).value=q; $(`#q${i}-out`).textContent=`${q}°`;});drawRobot();});
-  // Public documentation on the linked GitHub repository.
-  const documentation=$('#source-link'); documentation.href='https://github.com/Masoudzavi/robotic-wall-painting-simulator#readme';documentation.title='Read the repository README and source code on GitHub.';
   requestAnimationFrame(playback);
 }
 document.addEventListener('DOMContentLoaded',init);
