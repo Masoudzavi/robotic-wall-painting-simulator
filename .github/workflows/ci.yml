@@ -30,10 +30,13 @@ jobs:
         run: python -m pytest -q
       - name: Reproduce figures and metrics
         run: python -m wall_painting.release --out build-validation/docs
+      - name: Reproduce research gallery
+        run: python -m wall_painting.research_gallery --out build-validation/docs
       - name: Validate outputs
         run: |
           python - <<'PY'
           import json
+          import csv
           from pathlib import Path
           folder=Path('build-validation/docs')
           data=json.loads((folder/'data/metrics.json').read_text())
@@ -41,5 +44,18 @@ jobs:
           assert data['position_only_joint_samples']['waypoints_within_position_tolerance']==116
           assert data['logic_task_scenarios']['fault_and_resume']['duplicate_waypoints']==0
           assert (folder/'media/coverage_animation.gif').stat().st_size>1000
+          assert (folder/'media/position_ik_robot_animation.gif').stat().st_size>1000
+          research = folder / 'data/research'
+          metrics = json.loads((research / 'research_metrics.json').read_text(encoding='utf-8'))
+          assert (metrics['workspace_sample_count'], metrics['xz_sample_count']) == (3420, 4307)
+          assert (metrics['joint_time_samples'], metrics['cartesian_time_samples']) == (501, 501)
+          figures = list((folder / 'media/research').glob('*.png'))
+          assert len(figures) == 8 and all(figure.stat().st_size > 1000 for figure in figures)
+          for name, count in [('workspace_full', 3420), ('workspace_xz', 4307),
+                              ('joint_trajectory', 501), ('cartesian_trajectory', 501)]:
+              with (research / f'{name}.csv').open(encoding='utf-8', newline='') as stream:
+                  assert sum(1 for _ in csv.DictReader(stream)) == count, name
+          timeline = json.loads((research / 'interactive_trajectory.json').read_text(encoding='utf-8'))
+          assert len(timeline['timeline_s']) == len(timeline['joint_angle_deg']) == len(timeline['cartesian_position_m']) == 51
           print('Artifact validation succeeded')
           PY

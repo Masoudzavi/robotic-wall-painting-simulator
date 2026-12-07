@@ -13,6 +13,7 @@
 - The files under `src/wall_painting/`, `tests/`, `docs/index.html`, `docs/app.js`, and generated figures/data constitute new software/documentation built from the problem specification and the recorded DH parameters, with AI assistance.
 - The source-derived DH table is an educational approximation, not verified as equivalent to the manufacturer's robot model.
 - The new state machine, browser interaction and generated visualizations are explicitly *2026 additions*; they must not be presented as original 2024 implemented features.
+- The [Research Gallery source inventory](docs/original_coursework/PROVENANCE_AND_RIGHTS.md) maps the historical workspace and waypoint inputs to the new AI-assisted calculations, figures, and lessons.
 - No original course slide, proprietary CAD export, Inventor render, company logo, mesh or third-party source code is incorporated in this repository.
 
 ## Studied references (links only; no repository code copied)
