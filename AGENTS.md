@@ -1,35 +1,31 @@
-# Codex / coding-agent instructions
+# Instructions for coding agents (Codex)
 
-## Project objective
+## Goal of v2
+Determine, with measured numbers, whether a KUKA KR 20 R3100 (manufacturer URDF) with a stated roller tool
+can paint a defined wall region with the roller held correctly, moving continuously, without collisions and
+within joint limits. "Cannot, and here is where and why" is an acceptable result.
 
-Develop a reproducible research portfolio case study of the **2024 MSc Group 9 wall-painting manipulator design**. The repository is an educational computational reconstruction, **not** a robot controller. Modern Python logic and visuals should remain transparently differentiated from 2024 design work.
+## Hard rules
+1. Work only on the branch named in the task. Never push to main, never merge, never force-push, never rewrite history.
+2. Never invent a number. Every physical parameter (tool size, mass, base position, speeds, margins) lives in
+   configs/*.yaml with a `source:` field: `urdf`, `datasheet`, `matlab:<file>`, `inventor:<file>`, `assumed`, or `unknown`.
+   If a value is unknown, write null and list it under "Questions for Masoud" in your report. Do not guess.
+3. Never weaken a test, loosen a threshold, add `xfail`/`skip`, or widen a tolerance to make a gate pass.
+   If a gate fails, leave it failing and explain why in the report.
+4. Never edit generated outputs by hand (docs/data/**, docs/media/**, metrics files). Regenerate them with the scripts.
+5. Never commit original 2024 coursework files (MATLAB .mlx/.m, reports, slides, Inventor files, screenshots)
+   unless the task says Masoud confirmed permission.
+6. Third-party files go under third_party/ with their licence and a README noting the source URL and commit hash.
+7. If a required package (pin, coal, toppra) cannot be installed, stop and report. Do not reimplement it.
+8. Do not write or change text that describes Masoud's personal contribution. Leave the marked placeholders.
+9. Keep the v1 code available under examples/legacy/ when replacing it; do not delete history.
 
-## Non-negotiable scientific integrity
-
-- Never claim a real robot painted a wall, that 2 N contact was achieved, or that a 9 kg payload was experimentally validated.
-- Never represent source-derived DH values as verified equivalent to the manufacturer's KUKA KR 20 R3100 URDF.
-- Never call the position-only IK sample sequence a collision-free, orientation-correct or physically time-parameterized painting trajectory.
-- State clearly that the wall-footprint model does not simulate paint deposition, paint uniformity or physical pressure.
-- **Synthetic recovery delays are design parameters**, not measured recovery latencies.
-- All source measurements use SI units in the Python model. Keep conversion provenance documented.
-- No third-party models, meshes, original presentation slides or classmate-controlled materials should be committed unless the owner confirms rights and required notices.
-- Preserve original 2024 group attribution and distinguish user-specific new work from team accomplishments.
-
-## Development workflow
-
-1. Inspect `README.md`, `docs/methodology.md`, `docs/limitations.md`, and `docs/source_to_feature_matrix.md` before proposing changes.
-2. Make one independently testable engineering change at a time.
-3. Add unit tests and numerical validation for every mathematical feature.
-4. Run `python -m pytest -q` and `python -m wall_painting.release --out docs`.
-5. Update computed figures, sample CSVs and JSON from the generator, not by editing generated metrics manually.
-6. Update the public website and README if the capability changes. Keep disclaimers near every figure.
-7. Do not turn on physical robot or remote hardware interfaces without explicit user direction, hardware documentation and a separate safety assessment.
-8. Respect licenses and track any new upstream dependency in `ATTRIBUTION.md` / `docs/reference_repos.md`.
-
-## Proposed milestones after portfolio v1.0
-
-- Validate tool coordinate frames and a properly licensed KUKA URDF model; keep independent tests against the legacy DH table.
-- Introduce full-pose waypoint constraints, genuine joint-limit handling and explicit collision checks in a simulated environment.
-- Add continuous path interpolation with velocity, acceleration and singularity constraints. Report infeasible waypoints rather than hiding them.
-- Evaluate idealized clearance and surface interactions with a documented physical model; distinguish it from observed real-world measurements.
-- Only then consider a ROS 2 / MoveIt 2 demonstration using **simulated** hardware. Real hardware remains out of scope.
+## Every task ends with
+- `python -m pytest -q` passing, except tests explicitly expected to fail by the task.
+- Regenerated outputs committed.
+- A pull request whose description contains:
+  1. What changed (files, one line each)
+  2. Test results (counts) and the gate checklist, each item PASS or FAIL with its measured value
+  3. Assumptions made, each with its config `source`
+  4. Questions for Masoud
+  5. Anything you were unsure about
