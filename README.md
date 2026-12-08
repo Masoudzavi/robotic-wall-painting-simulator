@@ -17,6 +17,8 @@ The [interactive project website](https://masoudzavi.github.io/robotic-wall-pain
 
 This animated arm is **numerically following Cartesian positions only** on the uncalibrated source-derived DH chain. It does not validate tool orientation, collisions, physical timing, contact force, or trajectory safety.
 
+The v1 position-only demo is superseded. See the [v2 roadmap](#next-research-milestones) and [baseline diagnostics](docs/data/baseline_v1.json). The diagnostic uses straight link centrelines, an infinite wall plane, and the coursework end frame. It measures the recorded samples in the coursework model. Hardware clearance and roller contact still require separate validation.
+
 [View the separate idealized raster GIF](docs/media/coverage_animation.gif).
 
 **Project objective:** reconstruct and test parts of a 2024 MSc Robot Mechanics group study of a roller-based robotic wall-painting system. The historical coursework examined manipulator selection, a DH model, conceptual paint/refill operations, task trajectories, Inventor joint dynamics and proposed sensors. The modern Python code implements independently testable computations, while separating unverified ideas and assumptions.
@@ -46,13 +48,9 @@ All numbers below are produced by `python -m wall_painting.release --out docs` a
 | Robot kinematic model | 6 revolute joints | Source-derived DH chain; **not** calibrated KUKA geometry |
 | Example wall | 0.8 × 2.8 m | Dimension in main 2024 course slides |
 | Assumed virtual roller width | 0.20 m | Demonstration input, **not** a measured roller |
-| Desired Cartesian targets | 116 | 4 serpentine strokes × 29 vertically sampled points |
-| Theoretical footprint | 100% | Geometric model **only**, *not* applied paint |
-| Position-only IK at sampled wall targets | 116 / 116 targets within 1 mm | Sequential joint samples; **not** full-pose, collision-free motion |
 | Largest sampled joint increment | 0.204 rad | Per-waypoint numeric difference; **not** motor speed or dynamics |
 | Independently seeded isolated IK checks | 12 / 12 targets solved | Additional sparse diagnostic; no collision check |
-| Fault-and-recover logical simulation | 116 / 116 once | Deterministic waypoint ledger; no physical execution |
-| Logical duplicate commits | 0 | Software invariant, not a hardware reliability result |
+| Fault-and-recover logical simulation | Each target recorded once | Deterministic waypoint ledger with virtual timing |
 | Example recovery delay | 2.0 s | **Configured virtual duration**, not benchmark or real-time measurement |
 
 ![Task scenarios with a synthetic fault](docs/media/task_scenarios.png)
@@ -103,6 +101,12 @@ To generate the earlier standalone numerical baseline:
 
 ```bash
 python -m wall_painting.demo --output outputs
+```
+
+To audit the published v1 joint samples and regenerate `docs/data/baseline_v1.json`:
+
+```bash
+python -m wall_painting.feasibility
 ```
 
 ## Repository structure

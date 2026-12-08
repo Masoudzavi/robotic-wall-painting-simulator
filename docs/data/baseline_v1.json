@@ -1,0 +1,17 @@
+{
+  "model": "Published coursework DH chain with d6 = 0.453 m",
+  "scope": "Straight link centrelines, infinite planes, and sampled poses only. The DH end frame has no calibrated roller tool.",
+  "sample_count": 116,
+  "wall_plane_y_m": 1.0,
+  "wall_penetration_threshold_m": 0.01,
+  "samples_through_wall": 80,
+  "worst_wall_penetration_m": 0.276300129,
+  "minimum_link_height_m": -4e-09,
+  "tool_normal_angle_deg": {
+    "min": 50.392849769,
+    "median": 99.486552872,
+    "max": 127.584729141
+  },
+  "samples_within_30_deg": 0,
+  "max_joint_step_rad": 0.20389712
+}
