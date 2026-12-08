@@ -57,3 +57,16 @@ def test_published_baseline_fails_orientation_and_wall_checks():
 def test_committed_report_matches_the_published_samples():
     report = json.loads((DATA / "baseline_v1.json").read_text(encoding="utf-8"))
     assert report == audit_published_baseline(DATA / "position_ik_joint_samples.csv")
+
+
+def test_published_baseline_caption_matches_report():
+    report = json.loads((DATA / "baseline_v1.json").read_text(encoding="utf-8"))
+    caption = (
+        f"v1 result: in {report['samples_through_wall']} of {report['sample_count']} samples "
+        f"the wrist crosses the wall plane (worst {report['worst_wall_penetration_m']:.2f} m), "
+        "and no sample holds the tool within 30° of the wall normal. "
+        "Measured in docs/data/baseline_v1.json. Kept as the starting point for v2."
+    )
+    root = DATA.parents[1]
+    for path in (root / "README.md", root / "docs/index.html"):
+        assert caption in path.read_text(encoding="utf-8"), path
