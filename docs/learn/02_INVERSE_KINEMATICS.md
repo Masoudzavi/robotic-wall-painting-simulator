@@ -8,7 +8,7 @@ The position-only model solves approximately:
 \underset{q}{\mathrm{minimize}}\;\left\|p(q)-p_{target}\right\|_2^2
 \]
 
-using bounded nonlinear least squares, an analytic position Jacobian, and repeated initial guesses. The bounds ±π are illustrative, **not KUKA-specific limits**. See [`position_ik`](../../src/wall_painting/ik.py).
+using bounded nonlinear least squares, an analytic position Jacobian, and repeated initial guesses. The v1 demo used illustrative ±π bounds. The current solver uses the [KUKA limits converted to coursework DH coordinates](../provenance/dh_reconciliation.md). The historical 453 mm end frame is still used for this position-only exercise. See [`position_ik`](../../src/wall_painting/ik.py).
 
 ```python
 import numpy as np
