@@ -2,6 +2,7 @@
 
 from html import escape
 import json
+from math import fsum
 from pathlib import Path
 
 import matplotlib
@@ -157,7 +158,7 @@ def render_status_continuity(report):
                          ("Bracket included", default)):
         segments = [segment for stroke in study["strokes"] for segment in stroke["segments"]]
         breaks = [point for stroke in study["strokes"] for point in stroke["continuity_breaks"]]
-        length = sum(segment["length_m"] for segment in segments)
+        length = fsum(segment["length_m"] for segment in segments)
         summaries.append(
             f"{label} has {len(segments)} uninterrupted sampled segments spanning {length:.2f} m "
             f"in total and {len(breaks)} continuity breaks."

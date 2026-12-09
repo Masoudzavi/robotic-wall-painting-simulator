@@ -5,6 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 import argparse
 import csv
 import json
+from math import fsum
 import subprocess
 from pathlib import Path
 
@@ -142,7 +143,7 @@ def summarize(wall_y, tool_length, bracket_offset, strokes):
         "reasons": dict(sorted(counts.items())),
         "uninterrupted_segment_count": len(segment_lengths),
         "segment_lengths_m": segment_lengths,
-        "total_sampled_segment_length_m": sum(segment_lengths),
+        "total_sampled_segment_length_m": fsum(segment_lengths),
         "minimum_accepted_joint_limit_margin_deg": min(accepted_joint_margins, default=None),
         "clearance_failures_by_body": dict(sorted(limiting_bodies.items())),
         "seed_solves": sum(row["seed_solves"] for row in rows),
@@ -170,6 +171,10 @@ def main():
     report = json.loads(args.from_report.read_text(encoding="utf-8")) if args.from_report else run_cases(config, args.workers)
     if report["config"] != config:
         raise ValueError("The study report does not match the current configuration")
+    # Normalize derived totals when rendering a retained report from another Python version.
+    if args.from_report:
+        for case in (report["default"], *report["sensitivity"]):
+            case["total_sampled_segment_length_m"] = fsum(case["segment_lengths_m"])
     report["reviewed_continuity"] = archived
     media_dir = Path("docs/media/v1_1")
     media_dir.mkdir(parents=True, exist_ok=True)

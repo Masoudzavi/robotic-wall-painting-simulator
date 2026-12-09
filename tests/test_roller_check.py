@@ -1,6 +1,7 @@
 import csv
 import html
 import json
+from math import fsum
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -168,7 +169,7 @@ def test_report_accounts_for_all_samples_and_validates_released_pose_errors():
     assert len(report["sensitivity"]) == 7
     for case in report["sensitivity"]:
         assert case["uninterrupted_segment_count"] == len(case["segment_lengths_m"])
-        assert case["total_sampled_segment_length_m"] == sum(case["segment_lengths_m"])
+        assert case["total_sampled_segment_length_m"] == fsum(case["segment_lengths_m"])
         if case["feasible_samples"]:
             assert case["minimum_accepted_joint_limit_margin_deg"] >= joint_margin - 1e-10
     for stroke in report["default"]["strokes"]:
