@@ -1,16 +1,22 @@
 """Run the sourced roller study and regenerate the release assets."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from itertools import repeat
 import argparse
 import csv
 import json
+import subprocess
 from pathlib import Path
 
 import numpy as np
 
-from wall_painting.check.roller_task import check_stroke, load_config, samples_by_stroke
+from wall_painting.check.roller_task import check_stroke_variants, describe_stroke_runs, load_config, samples_by_stroke
+from wall_painting.model.kuka import load_kuka
+
+
+DATA_DIR = Path("docs/data/v1_1")
+REVIEWED_COMMIT = "33d3ae8faa3d90cb6ae852141b965240ce40d664"
+REVIEWED_REPORT = "docs/data/v1_1/roller_check.json"
 
 
 def run_cases(config, workers):
@@ -25,22 +31,28 @@ def run_cases(config, workers):
         dict(settings, wall_y_m=y_case, tool_length_m=length_case, tool_bracket_offset_m=bracket_case)
         for y_case, length_case, bracket_case in cases
     ]
-    task_groups = [
-        list(zip(repeat(case), samples_by_stroke(case), repeat(settings["rng_seed"])))
-        for case in settings_by_case
-    ]
-    tasks = [task for group in task_groups for task in group]
+    groups = defaultdict(list)
+    for index, (case, variant) in enumerate(zip(cases, settings_by_case, strict=True)):
+        groups[case[:2]].append((index, variant))
+    jobs = []
+    for group in groups.values():
+        indices, variants = zip(*group, strict=True)
+        for stroke in samples_by_stroke(variants[0]):
+            jobs.append((indices, (variants, stroke, settings["rng_seed"])))
+    tasks = [task for _, task in jobs]
     if workers == 1:
-        strokes = list(map(check_stroke, tasks))
+        strokes = list(map(check_stroke_variants, tasks))
     else:
         with ProcessPoolExecutor(max_workers=workers) as pool:
-            strokes = list(pool.map(check_stroke, tasks))
-    reports = []
-    cursor = 0
-    for (wall, tool, bracket), group in zip(cases, task_groups, strict=True):
-        group_strokes = strokes[cursor:cursor + len(group)]
-        cursor += len(group)
-        reports.append(summarize(wall, tool, bracket, group_strokes))
+            strokes = list(pool.map(check_stroke_variants, tasks))
+    by_case = [[] for _ in cases]
+    for (indices, _), variants in zip(jobs, strokes, strict=True):
+        for index, stroke in zip(indices, variants, strict=True):
+            by_case[index].append(stroke)
+    reports = [
+        summarize(*case, group_strokes)
+        for case, group_strokes in zip(cases, by_case, strict=True)
+    ]
     primary, *sensitivity = reports
     return {
         "config": config,
@@ -50,6 +62,56 @@ def run_cases(config, workers):
             for item in [primary, *sensitivity]
         ],
     }
+
+
+def reviewed_continuity() -> dict:
+    """Archive the comparison derived directly from the reviewed Git blob."""
+    archive = DATA_DIR / "reviewed_continuity.json"
+    if archive.is_file():
+        return json.loads(archive.read_text(encoding="utf-8"))
+    old = json.loads(subprocess.check_output(["git", "show", f"{REVIEWED_COMMIT}:{REVIEWED_REPORT}"]))
+    strokes = [{"x_m": stroke["x_m"], **describe_stroke_runs(stroke["rows"])}
+               for stroke in old["default"]["strokes"]]
+    report = {
+        "source_commit": REVIEWED_COMMIT,
+        "source_path": REVIEWED_REPORT,
+        "feasible_samples": old["default"]["feasible_samples"],
+        "sample_count": old["default"]["sample_count"],
+        "strokes": strokes,
+    }
+    write_json(archive, report)
+    return report
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def write_continuity_csvs(report):
+    sets = [
+        ("revised_bracket", report["default"]["strokes"]),
+        ("reviewed_33d3ae8", report["reviewed_continuity"]["strokes"]),
+    ]
+    with (DATA_DIR / "stroke_segments.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["study", "stroke", "segment", "first_sample", "last_sample", "sample_count",
+                         "start_x_m", "start_y_m", "start_z_m", "end_x_m", "end_y_m", "end_z_m", "length_m"])
+        for label, strokes in sets:
+            for stroke_number, stroke in enumerate(strokes, start=1):
+                for segment_number, run in enumerate(stroke["segments"], start=1):
+                    writer.writerow([label, stroke_number, segment_number, run["first_sample"],
+                                     run["last_sample"], run["sample_count"],
+                                     *(f"{value:.6f}" for value in run["start_contact_m"]),
+                                     *(f"{value:.6f}" for value in run["end_contact_m"]),
+                                     f"{run['length_m']:.6f}"])
+    with (DATA_DIR / "continuity_breaks.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["study", "stroke", "sample", "x_m", "y_m", "z_m"])
+        for label, strokes in sets:
+            for stroke_number, stroke in enumerate(strokes, start=1):
+                for item in stroke["continuity_breaks"]:
+                    writer.writerow([label, stroke_number, item["sample"],
+                                     *(f"{value:.6f}" for value in item["contact_m"])])
 
 
 def summarize(wall_y, tool_length, bracket_offset, strokes):
@@ -63,6 +125,12 @@ def summarize(wall_y, tool_length, bracket_offset, strokes):
         for row in rows
         if row["reason"] == "clearance"
     )
+    lower, upper = np.rad2deg(load_kuka().position_limits_rad).T
+    segment_lengths = [segment["length_m"] for stroke in strokes for segment in stroke["segments"]]
+    accepted_joint_margins = [
+        float(np.min(np.minimum(pose["joints_kuka_deg"] - lower, upper - pose["joints_kuka_deg"])))
+        for pose in accepted
+    ]
     steps = [stroke["max_joint_step_deg"] for stroke in strokes if stroke["max_joint_step_deg"] is not None]
     return {
         "wall_distance_m": wall_y,
@@ -72,6 +140,10 @@ def summarize(wall_y, tool_length, bracket_offset, strokes):
         "feasible_samples": counts["feasible"],
         "feasible_share": counts["feasible"] / len(rows),
         "reasons": dict(sorted(counts.items())),
+        "uninterrupted_segment_count": len(segment_lengths),
+        "segment_lengths_m": segment_lengths,
+        "total_sampled_segment_length_m": sum(segment_lengths),
+        "minimum_accepted_joint_limit_margin_deg": min(accepted_joint_margins, default=None),
         "clearance_failures_by_body": dict(sorted(limiting_bodies.items())),
         "seed_solves": sum(row["seed_solves"] for row in rows),
         "worst_orientation_error_rad": max((row["orientation_error_rad"] for row in all_poses), default=None),
@@ -93,20 +165,23 @@ def main():
     if args.workers < 1:
         parser.error("--workers must be at least one")
     config = load_config()
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    archived = reviewed_continuity()
     report = json.loads(args.from_report.read_text(encoding="utf-8")) if args.from_report else run_cases(config, args.workers)
     if report["config"] != config:
         raise ValueError("The study report does not match the current configuration")
-    data_dir = Path("docs/data/v1_1")
+    report["reviewed_continuity"] = archived
     media_dir = Path("docs/media/v1_1")
-    data_dir.mkdir(parents=True, exist_ok=True)
     media_dir.mkdir(parents=True, exist_ok=True)
-    (data_dir / "roller_check.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
-    with (data_dir / "sensitivity.csv").open("w", encoding="utf-8", newline="") as stream:
+    write_json(DATA_DIR / "roller_check.json", report)
+    write_continuity_csvs(report)
+    with (DATA_DIR / "sensitivity.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow(["wall_distance_m", "tool_length_m", "tool_bracket_offset_m", "feasible_samples", "sample_count", "feasible_share"])
+        fields = ["wall_distance_m", "tool_length_m", "tool_bracket_offset_m", "feasible_samples",
+                  "sample_count", "feasible_share", "uninterrupted_segment_count", "total_sampled_segment_length_m"]
+        writer.writerow(fields)
         for case in report["sensitivity"]:
-            writer.writerow([case["wall_distance_m"], case["tool_length_m"], case["tool_bracket_offset_m"], case["feasible_samples"],
-                             case["sample_count"], case["feasible_share"]])
+            writer.writerow([case[key] for key in fields])
     from wall_painting.check.release_assets import render_figures, update_release_pages
     render_figures(report, media_dir)
     update_release_pages(report)

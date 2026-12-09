@@ -17,8 +17,9 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 <!-- BEGIN B2 GATES -->
 | Numerical gate | Result | Measured evidence |
 | --- | --- | --- |
-| Full-pose IK | PASS | Worst position error 2.11e-15 m and orientation error 1.68e-15 rad. |
-| Clearance and continuity | PASS | 502/544 feasible. 32 joint-limit, 0 clearance, 10 continuity and 0 no-IK failures. Minimum accepted clearance 0.020 m. Largest accepted joint step 3.01°. |
+| Full-pose IK | PASS | Worst position error 1.80e-15 m and orientation error 1.78e-15 rad. |
+| Joint margin | PASS | Smallest accepted margin 5.017°. Gate 5°. |
+| Clearance and continuity | PASS | 462/544 feasible. 32 joint-limit, 44 clearance, 6 continuity and 0 no-IK failures. Minimum accepted clearance 0.020 m. Largest accepted joint step 3.01°. 14 uninterrupted sampled segments. |
 | Per-body reporting | PASS | Clearance failures in every case are accounted for by the closest body on the best rejected pose. |
 <!-- END B2 GATES -->
 
@@ -27,13 +28,13 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 | Geometric consistency | PASS | At nominal contact with the arm omitted, the shaft has positive wall clearance. The roller has a floor gap and no wall-clearance constraint. |
 | Out-of-reach case | PASS | All 544 targets at a wall distance of 4.0 m are infeasible. |
 | Generated results and contribution | PASS | README, site, and status results match the generated report. The contribution section contains only the owner placeholder. |
-| Full tests | PASS | 59 tests passed locally on Windows Python 3.12. The v1 audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
-| CI | PASS | [Python 3.11 and 3.12 on the corrected B2 implementation](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions/runs/48308242072). |
+| Full tests | PASS | 62 passed locally on Windows Python 3.12. The archived audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
+| CI | Pending | [B2 Actions runs](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions?query=branch%3Av1.1%2Fb2-check-release). |
 
 ## Assumptions and sources
 
 - The [cell configuration](../configs/cell.yaml) records each parameter and its source. The wall plane and extent come from the coursework precision points and study width. The 0.10 m lower edge and floor at the base plane are modelling choices.
-- The 0.300 m tool offset is a hypothesis based on the difference between the two recorded DH offsets. The 0.20 m roller width, 0.025 m roller radius, and link and shaft capsule radii are assumptions. The shaft ends 0.10 m short of the roller axis to leave room for the assumed bracket region. The roller cylinder is included in floor clearance. The anchored base is excluded.
+- The 0.300 m tool offset is a hypothesis based on the difference between the two recorded DH offsets. The 0.20 m roller width, 0.025 m roller radius, and link and shaft capsule radii are assumptions. The shaft ends short of the roller axis. A box with an assumed square cross-section bridges that span. Its side is set equal to the modelled roller radius. No bracket dimensions are available from the coursework. The roller cylinder is included in floor clearance. The anchored base is excluded.
 - The sample spacing, tilt sweep, seed count, deduplication, 5° joint margin, 20 mm clearance, and 5° maximum step are study choices recorded in the configuration.
 - The position limits are from the pinned KUKA model. The link meshes and physical controller are outside the study. The checker uses the roller contact frame to keep the axis horizontal and allows the flange-to-roller line to tilt about the axis.
 - The numerical geometry supplies starting poses for SciPy least squares. The planar wrist-centre construction and the joint bounds classify targets and tilts for which no in-range pose is possible.
@@ -43,22 +44,46 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 <!-- BEGIN B2 CASES -->
 | Wall distance | Tool length | Shaft setback | Feasible share | Joint limits | Continuity | No IK | Clearance by body |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1.00 m | 0.30 m | 0.10 m | 502/544 | 32 | 10 | 0 | None |
-| 1.00 m | 0.20 m | 0.10 m | 534/544 | 8 | 2 | 0 | None |
-| 1.00 m | 0.40 m | 0.10 m | 444/544 | 42 | 10 | 0 | A2_to_A3 (38), A4_to_A5 (10) |
-| 0.80 m | 0.30 m | 0.10 m | 341/544 | 92 | 0 | 0 | A2_to_A3 (104), A4_to_A5 (5), A5_to_A6 (2) |
+| 1.00 m | 0.30 m | 0.10 m | 462/544 | 32 | 6 | 0 | tool_bracket (44) |
+| 1.00 m | 0.20 m | 0.10 m | 508/544 | 8 | 6 | 0 | tool_bracket (22) |
+| 1.00 m | 0.40 m | 0.10 m | 398/544 | 42 | 8 | 0 | A2_to_A3 (38), A4_to_A5 (10), tool_bracket (48) |
+| 0.80 m | 0.30 m | 0.10 m | 310/544 | 92 | 0 | 0 | A2_to_A3 (104), A4_to_A5 (5), A5_to_A6 (2), tool_bracket (31) |
 | 1.20 m | 0.30 m | 0.10 m | 544/544 | 0 | 0 | 0 | None |
-| 1.00 m | 0.30 m | 0.05 m | 478/544 | 32 | 10 | 0 | tool_shaft (24) |
-| 1.00 m | 0.30 m | 0.15 m | 502/544 | 32 | 10 | 0 | None |
+| 1.00 m | 0.30 m | 0.05 m | 462/544 | 32 | 6 | 0 | tool_bracket (20), tool_shaft (24) |
+| 1.00 m | 0.30 m | 0.15 m | 462/544 | 32 | 6 | 0 | tool_bracket (44) |
 <!-- END B2 CASES -->
 
 The first B2 run reported 0% feasibility because the shaft capsule reached the roller axis. The axis was 25 mm from the wall at contact and the capsule radius was 50 mm, so the model forced a −25 mm gap and produced 512 clearance rejections. The shaft now ends at a sourced, assumed bracket setback, and the separate roller cylinder contributes to floor clearance while allowing wall contact. The nominal-contact regression checks the shaft with the arm omitted and fails if the old capsule is restored. The report names each body's wall and floor gap and the closest body and plane, so a future clearance artifact can be traced to its geometry.
 
 [Computed poses and case results](data/v1_1/roller_check.json) · [Sensitivity CSV](data/v1_1/sensitivity.csv)
 
+## Uninterrupted stroke segments and break locations
+
+<!-- BEGIN B2 CONTINUITY -->
+Reviewed 33d3ae8 has 18 uninterrupted sampled segments spanning 9.68 m in total and 10 continuity breaks. Bracket included has 14 uninterrupted sampled segments spanning 8.96 m in total and 6 continuity breaks.
+
+| Study | Stroke | X (m) | Segment lengths (m) | Breaks (sample and Z in m) |
+| --- | --- | --- | --- | --- |
+| Reviewed 33d3ae8 | 1 | -0.30 | 0.12, 0.16, 0.08, 2.18 | 8 at z=0.24, 18 at z=0.44 |
+| Reviewed 33d3ae8 | 2 | -0.10 | 2.08, 0.08, 0.06, 0.04, 0.04 | 124 at z=0.34, 129 at z=0.24, 133 at z=0.16 |
+| Reviewed 33d3ae8 | 3 | 0.10 | 0.06, 0.04, 0.06, 0.06, 2.08 | 5 at z=0.18, 9 at z=0.26, 14 at z=0.36 |
+| Reviewed 33d3ae8 | 4 | 0.30 | 2.18, 0.20, 0.12, 0.04 | 125 at z=0.32, 133 at z=0.16 |
+| Bracket included | 1 | -0.30 | 0.12, 0.16, 2.06 | 8 at z=0.24 |
+| Bracket included | 2 | -0.10 | 1.98, 0.08, 0.04, 0.04 | 129 at z=0.24, 133 at z=0.16 |
+| Bracket included | 3 | 0.10 | 0.06, 0.04, 0.06, 1.98 | 5 at z=0.18, 9 at z=0.26 |
+| Bracket included | 4 | 0.30 | 2.06, 0.16, 0.12 | 129 at z=0.24 |
+
+All break locations are at the default wall plane. Sample numbers follow each stroke's travel direction and start at one. Segment length is the distance between its first and last accepted samples. No motion is inferred across gaps.
+<!-- END B2 CONTINUITY -->
+
+Clearance is checked at sampled poses against wall and floor planes using simplified arm and shaft capsules, a bracket box, and a roller cylinder. Swept motion, self-collision, complete KUKA link meshes, dynamics, and physical roller contact force are outside the study.
+The accepted-target percentage counts selected points within these segments. It does not measure paint coverage or a complete continuous operation.
+
+[Segment lengths and endpoints](data/v1_1/stroke_segments.csv) · [Exact break coordinates](data/v1_1/continuity_breaks.csv) · [Reviewed-run provenance](data/v1_1/reviewed_continuity.json)
+
 ## Owner actions before release
 
 1. Write the My contribution section.
-2. Confirm or correct the hypothesized 300 mm tool offset and the roller dimensions from the 2024 report.
+2. Confirm the hypothesized 300 mm tool offset and measure the actual bracket and roller geometry.
 3. Tell the three teammates and the lecturer that the errata discusses the group's 2024 code.
 4. Review the stacked pull requests and tag v1.1.0 after approval.

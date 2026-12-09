@@ -1,8 +1,9 @@
-"""Sampled roller feasibility with full-pose IK and conservative capsules."""
+"""Sampled roller feasibility with full-pose IK and simplified collision bodies."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import groupby
 import json
 from pathlib import Path
 import re
@@ -76,6 +77,7 @@ class PlaneClearances:
     gaps_m: dict[str, tuple[float | None, float]]
     chain_m: np.ndarray
     roller_axis_ends_m: np.ndarray
+    bracket_endpoints_m: np.ndarray
 
     @property
     def wall_gap_m(self) -> float:
@@ -103,11 +105,12 @@ class PlaneClearances:
             "closest_clearance": {"body": body, "plane": plane, "gap_m": gap},
             "chain_m": self.chain_m.tolist(),
             "roller_axis_ends_m": self.roller_axis_ends_m.tolist(),
+            "bracket_endpoints_m": self.bracket_endpoints_m.tolist(),
         }
 
 
 def plane_clearances(q_dh: np.ndarray, settings: dict) -> PlaneClearances:
-    """Check moving capsules and the roller against their applicable planes."""
+    """Check the moving capsules, bracket box and roller against the planes."""
     model = load_kuka()
     q_kuka = q_dh * SIGNS + OFFSETS_RAD
     frames = model.chain_frames(q_kuka)
@@ -129,13 +132,21 @@ def plane_clearances(q_dh: np.ndarray, settings: dict) -> PlaneClearances:
     floor = np.minimum(points[:-1, 2], points[1:, 2]) - settings["floor_z_m"] - radii
     gaps = {body: (float(w), float(f)) for body, w, f in zip(CAPSULE_BODIES, wall, floor, strict=True)}
 
+    # Flat ends coincide with the shaft endpoint and roller axis. The square
+    # cross-section lies in tool XY. Its oriented support is exact for each plane.
+    square_half_side = settings["tool_bracket_cross_section_m"] / 2
+    cross_support = square_half_side * np.sum(np.abs(flange[:3, :2]), axis=1)
+    bracket_wall = settings["wall_y_m"] - max(shaft_end[1], roller_center[1]) - cross_support[1]
+    bracket_floor = min(shaft_end[2], roller_center[2]) - settings["floor_z_m"] - cross_support[2]
+    gaps["tool_bracket"] = (float(bracket_wall), float(bracket_floor))
+
     # For a finite cylinder the lowest end face is offset by the axial half-width.
     # Within that face the vertical support of the circular section is r*sin(angle).
     vertical_axis_component = float(np.clip(roller_direction[2], -1, 1))
     rim_depth = settings["roller_radius_m"] * np.sqrt(1 - vertical_axis_component**2)
     roller_floor = float(np.min(roller_axis_ends[:, 2]) - settings["floor_z_m"] - rim_depth)
     gaps["roller"] = (None, roller_floor)  # Deliberate contact with the wall.
-    return PlaneClearances(gaps, points, roller_axis_ends)
+    return PlaneClearances(gaps, points, roller_axis_ends, np.stack((shaft_end, roller_center)))
 
 
 def _position_seeds(target: np.ndarray, dh: np.ndarray):
@@ -191,7 +202,7 @@ class Candidate:
         }
 
 
-def contact_candidates(contact: np.ndarray, settings: dict, rng: np.random.Generator):
+def _solve_contact(contact: np.ndarray, settings: dict, rng: np.random.Generator):
     dh = legacy_dh()
     limit_low, limit_high = coursework_joint_bounds()
     margin = np.deg2rad(settings["joint_margin_deg"])
@@ -202,8 +213,7 @@ def contact_candidates(contact: np.ndarray, settings: dict, rng: np.random.Gener
     tilt_angles = np.arange(low_tilt, high_tilt + 1, settings["tilt_step_deg"])
     had_pose = False
     checked = 0
-    best_rejected = None
-    valid = []
+    poses = []
     for tilt in tilt_angles:
         wanted, _ = flange_target(contact, tilt, settings)
         seeds = []
@@ -230,13 +240,21 @@ def contact_candidates(contact: np.ndarray, settings: dict, rng: np.random.Gener
             if not result.success or any(np.max(np.abs(wrapped_joint_delta(q - other))) < dedup for other in solved):
                 continue
             solved.append(q)
-            clearance = plane_clearances(q, settings)
-            candidate = Candidate(q, tag, float(tilt), result.translation_error_m,
-                                  result.orientation_error_rad, clearance)
-            if candidate.clearance_m >= settings["clearance_margin_m"]:
-                valid.append(candidate)
-            elif best_rejected is None or candidate.clearance_m > best_rejected.clearance_m:
-                best_rejected = candidate
+            poses.append((q, tag, float(tilt), result.translation_error_m,
+                          result.orientation_error_rad))
+    return poses, had_pose, checked
+
+
+def _check_clearance(solved, settings):
+    poses, had_pose, checked = solved
+    best_rejected = None
+    valid = []
+    for pose in poses:
+        candidate = Candidate(*pose, plane_clearances(pose[0], settings))
+        if candidate.clearance_m >= settings["clearance_margin_m"]:
+            valid.append(candidate)
+        elif best_rejected is None or candidate.clearance_m > best_rejected.clearance_m:
+            best_rejected = candidate
     if valid:
         reason = "candidate"
     elif best_rejected is not None:
@@ -246,6 +264,10 @@ def contact_candidates(contact: np.ndarray, settings: dict, rng: np.random.Gener
     else:
         reason = "no_ik_solution"
     return valid, best_rejected, reason, checked
+
+
+def contact_candidates(contact: np.ndarray, settings: dict, rng: np.random.Generator):
+    return _check_clearance(_solve_contact(contact, settings, rng), settings)
 
 
 def select_continuous_path(rungs: list[list[Candidate]], maximum_step_rad: float) -> dict[int, Candidate]:
@@ -290,10 +312,46 @@ def _backtrack(blocks, costs, selected) -> None:
             choice = parent[choice]
 
 
+def describe_stroke_runs(rows: list[dict]) -> dict:
+    """Summarize sampled runs and breaks using one-based stroke sample numbers."""
+    accepted = (index for index, row in enumerate(rows) if row["reason"] == "feasible")
+    segments = []
+    for _, run in groupby(enumerate(accepted), key=lambda item: item[1] - item[0]):
+        indices = [index for _, index in run]
+        contacts = np.array([rows[index]["contact_m"] for index in indices])
+        segments.append({
+            "first_sample": indices[0] + 1,
+            "last_sample": indices[-1] + 1,
+            "sample_count": len(indices),
+            "start_contact_m": contacts[0].tolist(),
+            "end_contact_m": contacts[-1].tolist(),
+            "length_m": float(np.linalg.norm(np.diff(contacts, axis=0), axis=1).sum()),
+        })
+    breaks = [
+        {"sample": index, "contact_m": row["contact_m"]}
+        for index, row in enumerate(rows, start=1) if row["reason"] == "continuity"
+    ]
+    return {"segments": segments, "continuity_breaks": breaks}
+
+
 def check_stroke(task) -> dict:
     settings, samples, seed = task
+    (stroke,) = check_stroke_variants(([settings], samples, seed))
+    return stroke
+
+
+def check_stroke_variants(task) -> list[dict]:
+    """Reuse identical IK results across cases differing only in bracket length."""
+    variants, samples, seed = task
     rng = np.random.default_rng(seed)
-    studied = [contact_candidates(sample, settings, rng) for sample in samples]
+    solutions = [_solve_contact(sample, variants[0], rng) for sample in samples]
+    return [
+        _summarize_stroke(settings, samples, [_check_clearance(pose, settings) for pose in solutions])
+        for settings in variants
+    ]
+
+
+def _summarize_stroke(settings, samples, studied) -> dict:
     step = np.deg2rad(settings["maximum_joint_step_deg"])
     selected = select_continuous_path([entry[0] for entry in studied], step)
     rows = []
@@ -316,5 +374,6 @@ def check_stroke(task) -> dict:
         "max_joint_step_deg": float(np.rad2deg(max(steps))) if steps else None,
         "minimum_abs_a5_deg": min(abs(float(np.rad2deg(c.joints[4]))) for c in selected.values()) if selected else None,
         "minimum_clearance_m": min(c.clearance_m for c in selected.values()) if selected else None,
+        **describe_stroke_runs(rows),
         "rows": rows,
     }

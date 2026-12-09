@@ -1,3 +1,4 @@
+import csv
 import html
 import json
 from pathlib import Path
@@ -10,11 +11,13 @@ from wall_painting.check.release_assets import (
     BASELINE_MARKERS,
     ROLLER_MARKERS,
     STATUS_GATE_MARKERS,
+    STATUS_CONTINUITY_MARKERS,
     STATUS_SENSITIVITY_MARKERS,
     SUMMARY_MARKERS,
     baseline_caption,
     render_results,
     render_status_gates,
+    render_status_continuity,
     render_status_sensitivity,
     result_sentence,
 )
@@ -24,6 +27,7 @@ from wall_painting.check.roller_task import (
     capsule_plane_gap,
     check_stroke,
     contact_candidates,
+    describe_stroke_runs,
     flange_target,
     load_config,
     plane_clearances,
@@ -78,6 +82,26 @@ def test_nominal_contact_shaft_clears_wall_without_the_arm(monkeypatch):
     np.testing.assert_allclose(closest["gap_m"], -.025, atol=1e-12)
 
 
+def test_bracket_joins_the_shaft_and_roller_and_checks_the_oriented_box(monkeypatch):
+    cfg = dict(settings(), link_radii_m=[0.] * 6)
+    flange, roller_axis = flange_target(np.array([0., cfg["wall_y_m"], 1.]), 30., cfg)
+    model = SimpleNamespace(chain_frames=lambda q: np.repeat(flange[None, :, :], 8, axis=0))
+    monkeypatch.setattr("wall_painting.check.roller_task.load_kuka", lambda: model)
+    clearance = plane_clearances(np.zeros(6), cfg)
+    ends = clearance.bracket_endpoints_m
+    np.testing.assert_allclose(ends[0], clearance.chain_m[-1], atol=1e-12)
+    np.testing.assert_allclose(ends[1], roller_axis, atol=1e-12)
+    np.testing.assert_allclose(ends[1], np.mean(clearance.roller_axis_ends_m, axis=0), atol=1e-12)
+    side = cfg["tool_bracket_cross_section_m"]
+    corners = [end + side / 2 * (sx * flange[:3, 0] + sy * flange[:3, 1])
+               for end in ends for sx in (-1, 1) for sy in (-1, 1)]
+    wall, floor = clearance.gaps_m["tool_bracket"]
+    np.testing.assert_allclose(wall, cfg["wall_y_m"] - max(point[1] for point in corners), atol=1e-12)
+    np.testing.assert_allclose(floor, min(point[2] for point in corners) - cfg["floor_z_m"], atol=1e-12)
+    assert wall < cfg["clearance_margin_m"]
+    assert clearance.report()["closest_clearance"]["body"] == "tool_bracket"
+
+
 def test_computed_full_pose_reproduces_target_and_axis():
     cfg = settings()
     contact = samples_by_stroke(cfg)[0][60]
@@ -97,10 +121,20 @@ def test_computed_full_pose_reproduces_target_and_axis():
 def test_continuity_uses_wrap_aware_steps_and_rejects_jumps():
     before, after, disconnected = [np.deg2rad([a, 0., 0., 0., 0., 0.]) for a in (179., -179., -150.)]
     np.testing.assert_allclose(np.rad2deg(wrapped_joint_delta(after - before)), [2., 0., 0., 0., 0., 0.], atol=1e-10)
-    clearance = PlaneClearances({"tool_shaft": (.03, .03)}, np.zeros((2, 3)), np.zeros((2, 3)))
+    clearance = PlaneClearances({"tool_shaft": (.03, .03)}, *(np.zeros((2, 3)) for _ in range(3)))
     rungs = [[Candidate(q, (0, 0, 0), 0., 0., 0., clearance)]
              for q in (before, after, disconnected)]
     assert sorted(select_continuous_path(rungs, np.deg2rad(5))) == [0, 1]
+
+
+def test_continuity_reporting_keeps_gaps_and_single_samples_separate():
+    reasons = ("feasible", "feasible", "continuity", "feasible", "clearance", "feasible", "feasible")
+    rows = [{"reason": reason, "contact_m": [0., 1., 0.02 * index]}
+            for index, reason in enumerate(reasons)]
+    report = describe_stroke_runs(rows)
+    assert [(run["first_sample"], run["last_sample"]) for run in report["segments"]] == [(1, 2), (4, 4), (6, 7)]
+    np.testing.assert_allclose([run["length_m"] for run in report["segments"]], [.02, 0., .02], atol=1e-12)
+    assert report["continuity_breaks"] == [{"sample": 3, "contact_m": [0., 1., .04]}]
 
 
 def test_wall_at_four_metres_has_no_feasible_samples():
@@ -129,7 +163,19 @@ def test_report_accounts_for_all_samples_and_validates_released_pose_errors():
         if case["feasible_samples"]:
             assert case["minimum_accepted_clearance_m"] >= cfg["clearance_margin_m"]["value"]
             assert case["largest_joint_step_deg"] <= cfg["maximum_joint_step_deg"]["value"]
+    lower, upper = np.rad2deg(load_kuka().position_limits_rad).T
+    joint_margin = cfg["joint_margin_deg"]["value"]
+    assert len(report["sensitivity"]) == 7
+    for case in report["sensitivity"]:
+        assert case["uninterrupted_segment_count"] == len(case["segment_lengths_m"])
+        assert case["total_sampled_segment_length_m"] == sum(case["segment_lengths_m"])
+        if case["feasible_samples"]:
+            assert case["minimum_accepted_joint_limit_margin_deg"] >= joint_margin - 1e-10
     for stroke in report["default"]["strokes"]:
+        assert sum(segment["sample_count"] for segment in stroke["segments"]) == stroke["feasible_samples"]
+        assert describe_stroke_runs(stroke["rows"]) == {
+            key: stroke[key] for key in ("segments", "continuity_breaks")
+        }
         for row in stroke["rows"]:
             solution = row["solution"] or row["diagnostic_candidate"]
             if solution:
@@ -138,12 +184,37 @@ def test_report_accounts_for_all_samples_and_validates_released_pose_errors():
                 assert solution["orientation_error_rad"] < 1e-6
                 gaps = solution["clearance_by_body_m"]
                 assert gaps["roller"]["wall_gap_m"] is None
-                assert len(gaps) == 8
+                assert len(gaps) == 9
+                assert set(gaps["tool_bracket"]) == {"wall_gap_m", "floor_gap_m"}
                 closest = solution["closest_clearance"]
                 expected_gap = min(g for body in gaps.values() for g in body.values() if g is not None)
                 assert closest["gap_m"] == expected_gap
                 assert gaps[closest["body"]][closest["plane"] + "_gap_m"] == expected_gap
             assert (row["solution"] is not None) == (row["reason"] == "feasible")
+            if row["solution"]:
+                angles = row["solution"]["joints_kuka_deg"]
+                assert min(row["solution"]["wall_gap_m"], row["solution"]["floor_gap_m"]) >= cfg["clearance_margin_m"]["value"]
+                assert np.all(angles >= lower + joint_margin - 1e-10)
+                assert np.all(angles <= upper - joint_margin + 1e-10)
+
+
+def test_reviewed_break_archive_and_downloads_match_report():
+    data = ROOT / "docs/data/v1_1"
+    report = json.loads((data / "roller_check.json").read_text(encoding="utf-8"))
+    archive = json.loads((data / "reviewed_continuity.json").read_text(encoding="utf-8"))
+    assert report["reviewed_continuity"] == archive
+    assert archive["source_commit"].startswith("33d3ae8")
+    assert [[point["sample"] for point in stroke["continuity_breaks"]] for stroke in archive["strokes"]] == [
+        [8, 18], [124, 129, 133], [5, 9, 14], [125, 133],
+    ]
+    with (data / "continuity_breaks.csv").open(newline="", encoding="utf-8") as stream:
+        breaks = list(csv.DictReader(stream))
+    archived_breaks = [row for row in breaks if row["study"] == "reviewed_33d3ae8"]
+    assert len(archived_breaks) == 10
+    assert len(breaks) - 10 == report["default"]["reasons"].get("continuity", 0)
+    with (data / "stroke_segments.csv").open(newline="", encoding="utf-8") as stream:
+        lengths = [float(row["length_m"]) for row in csv.DictReader(stream) if row["study"] == "revised_bracket"]
+    np.testing.assert_allclose(lengths, report["default"]["segment_lengths_m"], atol=1e-9)
 
 
 def _block(text, markers):
@@ -159,6 +230,11 @@ def test_public_result_claims_match_generated_reports_and_contribution_is_empty(
     status = (ROOT / "docs/v1_1_status.md").read_text(encoding="utf-8")
     assert _block(status, STATUS_GATE_MARKERS) == render_status_gates(report)
     assert _block(status, STATUS_SENSITIVITY_MARKERS) == render_status_sensitivity(report)
+    assert _block(status, STATUS_CONTINUITY_MARKERS) == render_status_continuity(report)
+    for document in (readme, page):
+        for limitation in ("Swept motion", "self-collision", "complete KUKA link meshes",
+                           "dynamics", "physical roller contact force"):
+            assert limitation in document
     assert _block(readme, SUMMARY_MARKERS) == result_sentence(report)
     assert _block(readme, ROLLER_MARKERS) == render_results(report)
     assert _block(page, SUMMARY_MARKERS) == f'<p class="result">{html.escape(result_sentence(report))}</p>'

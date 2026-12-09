@@ -29,6 +29,7 @@ SUMMARY_MARKERS = ("<!-- BEGIN ROLLER SUMMARY -->", "<!-- END ROLLER SUMMARY -->
 BASELINE_MARKERS = ("<!-- BEGIN V1 CAPTION -->", "<!-- END V1 CAPTION -->")
 STATUS_GATE_MARKERS = ("<!-- BEGIN B2 GATES -->", "<!-- END B2 GATES -->")
 STATUS_SENSITIVITY_MARKERS = ("<!-- BEGIN B2 CASES -->", "<!-- END B2 CASES -->")
+STATUS_CONTINUITY_MARKERS = ("<!-- BEGIN B2 CONTINUITY -->", "<!-- END B2 CONTINUITY -->")
 SENSITIVITY_HEADERS = ("Wall distance", "Tool length", "Shaft setback", "Feasible share")
 
 
@@ -37,7 +38,8 @@ def result_sentence(report):
     return (
         f"{result['feasible_samples']} of {result['sample_count']} sampled roller contact targets "
         f"({result['feasible_share']:.1%}) passed the orientation, joint-limit, clearance and continuity "
-        f"checks with the assumed {result['tool_length_m']:.2f} m tool."
+        f"checks with the assumed {result['tool_length_m']:.2f} m tool. "
+        "This percentage counts sampled targets and does not measure continuous painting coverage."
     )
 
 
@@ -66,6 +68,7 @@ def result_rows(report):
         ("Minimum clearance among accepted samples",
          _value(result["minimum_accepted_clearance_m"], ".3f", " m"), f"≥ {clearance:.2f} m"),
         ("Largest accepted joint step", _value(result["largest_joint_step_deg"], ".2f", "°"), f"≤ {step:g}°"),
+        ("Uninterrupted sampled stroke segments", str(result["uninterrupted_segment_count"]), "Resets at every gap and stroke boundary"),
         ("Branch changes", _value(result["branch_changes"], "d", ""), "Subject to the joint-step gate"),
         ("Minimum |A5|", _value(result["minimum_abs_a5_deg"], ".2f", "°"), "Reported as a diagnostic"),
     ]
@@ -75,14 +78,14 @@ def _result_note(report):
     result, config = report["default"], report["config"]
     gap = (config["roller_radius_m"]["value"] + result["tool_bracket_offset_m"]
            - config["tool_radius_m"]["value"])
-    note = (
+    section = config["tool_bracket_cross_section_m"]["value"]
+    return (
         f"At nominal contact, the shaft capsule alone has {gap * 1000:g} mm of wall clearance. "
-        f"The shaft stops {result['tool_bracket_offset_m'] * 1000:g} mm short of the roller axis. "
-        "The separate roller cylinder is checked against the floor and allowed to touch the wall. "
+        f"An assumed {section * 1000:g} mm square bracket fills the space from the shaft endpoint "
+        "to the roller axis and is checked against both planes. The separate roller cylinder "
+        "is checked against the floor and allowed to touch the wall. "
+        f"The accepted targets form {result['uninterrupted_segment_count']} separate sampled stroke segments."
     )
-    failed = sum(result["clearance_failures_by_body"].values())
-    note += f"{failed} default targets failed clearance; the JSON report identifies the limiting bodies."
-    return note
 
 
 def _case_dimensions(case):
@@ -112,15 +115,22 @@ def render_status_gates(report):
     position_error = _value(result["worst_position_error_m"], ".2e", " m")
     orientation_error = _value(result["worst_orientation_error_rad"], ".2e", " rad")
     gap = _value(result["minimum_accepted_clearance_m"], ".3f", " m")
+    joint_margin = result["minimum_accepted_joint_limit_margin_deg"]
+    margin_limit = config["joint_margin_deg"]["value"]
+    # Re-expressing radians in degrees can add floating-point roundoff.
+    joint_passes = joint_margin is None or joint_margin + 1e-10 >= margin_limit
     step = _value(result["largest_joint_step_deg"], ".2f", "°")
     return _markdown_table(("Numerical gate", "Result", "Measured evidence"), [
         ("Full-pose IK", "PASS" if pose_passes else "FAIL",
          f"Worst position error {position_error} and orientation error {orientation_error}."),
+        ("Joint margin", "PASS" if joint_passes else "FAIL",
+         f"Smallest accepted margin {_value(joint_margin, '.3f', '°')}. Gate {margin_limit:g}°."),
         ("Clearance and continuity", "PASS" if clearance_passes else "FAIL",
          f"{result['feasible_samples']}/{result['sample_count']} feasible. "
          f"{counts.get('joint_limit', 0)} joint-limit, {counts.get('clearance', 0)} clearance, "
          f"{counts.get('continuity', 0)} continuity and {counts.get('no_ik_solution', 0)} no-IK failures. "
-         f"Minimum accepted clearance {gap}. Largest accepted joint step {step}."),
+         f"Minimum accepted clearance {gap}. Largest accepted joint step {step}. "
+         f"{result['uninterrupted_segment_count']} uninterrupted sampled segments."),
         ("Per-body reporting", "PASS" if body_passes else "FAIL",
          "Clearance failures in every case are accounted for by the closest body on the best rejected pose."),
     ])
@@ -136,6 +146,32 @@ def render_status_sensitivity(report):
                      str(reasons.get("joint_limit", 0)), str(reasons.get("continuity", 0)),
                      str(reasons.get("no_ik_solution", 0)), bodies or "None"))
     return _markdown_table((*SENSITIVITY_HEADERS, "Joint limits", "Continuity", "No IK", "Clearance by body"), rows)
+
+
+def render_status_continuity(report):
+    reviewed = report["reviewed_continuity"]
+    default = report["default"]
+    rows = []
+    summaries = []
+    for label, study in ((f"Reviewed {reviewed['source_commit'][:7]}", reviewed),
+                         ("Bracket included", default)):
+        segments = [segment for stroke in study["strokes"] for segment in stroke["segments"]]
+        breaks = [point for stroke in study["strokes"] for point in stroke["continuity_breaks"]]
+        length = sum(segment["length_m"] for segment in segments)
+        summaries.append(
+            f"{label} has {len(segments)} uninterrupted sampled segments spanning {length:.2f} m "
+            f"in total and {len(breaks)} continuity breaks."
+        )
+        for number, stroke in enumerate(study["strokes"], start=1):
+            lengths = ", ".join(f"{segment['length_m']:.2f}" for segment in stroke["segments"]) or "None"
+            locations = ", ".join(f"{point['sample']} at z={point['contact_m'][2]:.2f}"
+                                  for point in stroke["continuity_breaks"]) or "None"
+            rows.append((label, str(number), f"{stroke['x_m']:.2f}", lengths, locations))
+    header = ("Study", "Stroke", "X (m)", "Segment lengths (m)", "Breaks (sample and Z in m)")
+    info = ("All break locations are at the default wall plane. Sample numbers follow each stroke's "
+            "travel direction and start at one. Segment length is the distance between its first and last "
+            "accepted samples. No motion is inferred across gaps.")
+    return " ".join(summaries) + "\n\n" + _markdown_table(header, rows) + "\n\n" + info
 
 
 def render_results(report, *, html=False):
@@ -194,6 +230,7 @@ def update_release_pages(report):
     status = Path("docs/v1_1_status.md")
     _replace_block(status, STATUS_GATE_MARKERS, render_status_gates(report))
     _replace_block(status, STATUS_SENSITIVITY_MARKERS, render_status_sensitivity(report))
+    _replace_block(status, STATUS_CONTINUITY_MARKERS, render_status_continuity(report))
 
 
 def _plot_wall(report, out):
@@ -226,7 +263,7 @@ def _plot_joints(report, out):
     for index, axis in enumerate(axes.flat):
         lower, upper = bounds[index]
         axis.axhspan(lower + margin, upper - margin, color="#e2ece8", label="Allowed interval")
-        axis.plot(accepted[:, index], color=COLORS["feasible"], label="Accepted")
+        axis.scatter(np.arange(len(rows)), accepted[:, index], s=3, color=COLORS["feasible"], label="Accepted samples")
         axis.scatter(np.arange(len(rows)), rejected[:, index], s=2, color="#a44954", label="Rejected diagnostic poses")
         axis.set_ylabel(f"A{index + 1} (°)")
     for axis in axes[-1, :]:
@@ -241,34 +278,52 @@ def _plot_joints(report, out):
 def _animate(report, out):
     default = report["default"]
     config = report["config"]
-    rows = [row for stroke in default["strokes"] for row in stroke["rows"]]
-    accepted = [row for row in rows if row["solution"]]
-    available = accepted or [row for row in rows if row["diagnostic_candidate"]]
-    indices = np.unique(np.linspace(0, len(available) - 1, min(len(available), 28), dtype=int))
-    chosen = [available[index] for index in indices] or [None]
+    accepted = [
+        ((stroke_number, run_number), row)
+        for stroke_number, stroke in enumerate(default["strokes"], start=1)
+        for run_number, run in enumerate(stroke["segments"], start=1)
+        for row in stroke["rows"][run["first_sample"] - 1:run["last_sample"]]
+    ]
+    snapshots = accepted or [
+        (None, row) for stroke in default["strokes"] for row in stroke["rows"]
+        if row["diagnostic_candidate"]
+    ]
+    indices = np.unique(np.linspace(0, len(snapshots) - 1, min(len(snapshots), 28), dtype=int))
+    chosen = [snapshots[index] for index in indices]
     wall = default["wall_distance_m"]
     xs, zs = np.meshgrid(config["wall_x_limits_m"]["value"], [config["wall_z_min_m"]["value"], config["wall_z_max_m"]["value"]])
-    poses = [row["solution"] or row["diagnostic_candidate"] for row in chosen if row]
+    poses = [row["solution"] or row["diagnostic_candidate"] for _, row in chosen]
     points = np.vstack([np.column_stack((xs.flat, np.full(xs.size, wall), zs.flat)),
                         *[pose["chain_m"] for pose in poses],
-                        *[pose["roller_axis_ends_m"] for pose in poses]])
+                        *[pose["roller_axis_ends_m"] for pose in poses],
+                        *[pose["bracket_endpoints_m"] for pose in poses]])
     low, high = points.min(axis=0) - .14, points.max(axis=0) + .14
     extent = high - low
     clearance_limit = config["clearance_margin_m"]["value"]
     frames = []
     fig = plt.figure(figsize=(7, 5), dpi=98)
     axis = fig.add_subplot(projection="3d")
-    for row in chosen:
+    durations = []
+    previous_run = None
+    sequence = []
+    for run, row in chosen:
+        if previous_run is not None and run != previous_run:
+            sequence.append((None, None))
+        sequence.append((run, row))
+        previous_run = run
+    if accepted:
+        sequence.append((None, None))
+    for run, row in sequence or [(None, None)]:
         axis.clear()
         axis.plot_surface(xs, np.full_like(xs, wall), zs, color="#75a4bd", alpha=.28)
-        if row:
+        if row is not None:
             pose = row["solution"] or row["diagnostic_candidate"]
             chain = np.array(pose["chain_m"])
             clearance = min(pose["wall_gap_m"], pose["floor_gap_m"])
             color = "#ae3b49" if clearance < clearance_limit else "#ac6319" if clearance <= .05 else "#586775"
             axis.plot(*chain.T, "-o", linewidth=2.2, markersize=3.5, color=color)
-            roller_ends = np.array(pose["roller_axis_ends_m"])
-            axis.plot(*roller_ends.T, linewidth=4, color="#174053")
+            axis.plot(*np.array(pose["bracket_endpoints_m"]).T, linewidth=4, color="#9d5419")
+            axis.plot(*np.array(pose["roller_axis_ends_m"]).T, linewidth=4, color="#174053")
             axis.scatter(*row["contact_m"], marker="x", color="#174053")
         axis.set(xlim=(low[0], high[0]), ylim=(low[1], high[1]), zlim=(low[2], high[2]),
                  xlabel="X (m)", ylabel="Y (m)", zlabel="Z (m)")
@@ -276,11 +331,18 @@ def _animate(report, out):
         for coordinates in (axis.xaxis, axis.yaxis, axis.zaxis):
             coordinates.set_major_locator(MaxNLocator(4))
         axis.view_init(elev=20, azim=-45)
-        axis.set_title("Accepted sampled poses" if accepted else "Rejected diagnostic poses · no accepted motion")
+        if run is not None:
+            title = f"Pose snapshot | stroke {run[0]}, segment {run[1]}"
+        elif row is not None:
+            title = "Rejected diagnostic pose"
+        else:
+            title = "Cut between separate sampled segments" if accepted else "No accepted motion"
+        axis.set_title(title)
         fig.canvas.draw()
         frames.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba()).copy()).convert("RGB"))
+        durations.append(220 if row is not None else 650)
     plt.close(fig)
-    frames[0].save(out / "roller_check.gif", save_all=True, append_images=frames[1:], duration=175, loop=0)
+    frames[0].save(out / "roller_check.gif", save_all=True, append_images=frames[1:], duration=durations, loop=0)
 
 
 def render_figures(report, out):

@@ -23,13 +23,13 @@
     <section class="intro">
       <h1>KUKA KR 20 R3100 wall painting: a 2024 coursework model, audited and corrected</h1>
       <!-- BEGIN ROLLER SUMMARY -->
-<p class="result">502 of 544 sampled roller contact targets (92.3%) passed the orientation, joint-limit, clearance and continuity checks with the assumed 0.30 m tool.</p>
+<p class="result">462 of 544 sampled roller contact targets (84.9%) passed the orientation, joint-limit, clearance and continuity checks with the assumed 0.30 m tool. This percentage counts sampled targets and does not measure continuous painting coverage.</p>
 <!-- END ROLLER SUMMARY -->
-      <p class="scope">Sampled software study with assumed tool geometry and coarse capsule clearances. Hardware and dynamics were outside the study.</p>
+      <p class="scope">Clearance is checked at sampled poses against wall and floor planes using simplified arm and shaft capsules, a bracket box, and a roller cylinder. Swept motion, self-collision, complete KUKA link meshes, dynamics, and physical roller contact force are outside the study.</p>
     </section>
     <div class="visuals">
       <figure><img src="media/v1_1/roller_check.gif" alt="Computed robot poses with links coloured according to clearance">
-        <figcaption>Sampled robot poses from the roller check.</figcaption></figure>
+        <figcaption>Individual sampled poses. Pauses mark cuts between separate stroke segments.</figcaption></figure>
       <figure><img src="media/v1_1/wall_feasibility.png" alt="Wall samples coloured by feasibility outcome">
         <figcaption>Feasibility across the wall sample grid.</figcaption></figure>
     </div>
@@ -37,29 +37,32 @@
       <h2>Feasibility results</h2>
       <!-- BEGIN ROLLER RESULTS -->
 <div class='table-wrap'><table><thead><tr><th scope='col'>Measure</th><th scope='col'>Result</th><th scope='col'>Gate</th></tr></thead><tbody>
-<tr><td>Feasible share</td><td>92.3%</td><td>All per-sample gates</td></tr>
-<tr><td>Worst orientation error at a computed IK pose</td><td>1.68e-15 rad</td><td>≤ 1e-06 rad</td></tr>
+<tr><td>Feasible share</td><td>84.9%</td><td>All per-sample gates</td></tr>
+<tr><td>Worst orientation error at a computed IK pose</td><td>1.78e-15 rad</td><td>≤ 1e-06 rad</td></tr>
 <tr><td>Minimum clearance among accepted samples</td><td>0.020 m</td><td>≥ 0.02 m</td></tr>
 <tr><td>Largest accepted joint step</td><td>3.01°</td><td>≤ 5°</td></tr>
+<tr><td>Uninterrupted sampled stroke segments</td><td>14</td><td>Resets at every gap and stroke boundary</td></tr>
 <tr><td>Branch changes</td><td>0</td><td>Subject to the joint-step gate</td></tr>
-<tr><td>Minimum |A5|</td><td>28.01°</td><td>Reported as a diagnostic</td></tr>
+<tr><td>Minimum |A5|</td><td>23.43°</td><td>Reported as a diagnostic</td></tr>
 </tbody></table></div>
-<p>At nominal contact, the shaft capsule alone has 75 mm of wall clearance. The shaft stops 100 mm short of the roller axis. The separate roller cylinder is checked against the floor and allowed to touch the wall. 0 default targets failed clearance; the JSON report identifies the limiting bodies.</p>
+<p>At nominal contact, the shaft capsule alone has 75 mm of wall clearance. An assumed 25 mm square bracket fills the space from the shaft endpoint to the roller axis and is checked against both planes. The separate roller cylinder is checked against the floor and allowed to touch the wall. The accepted targets form 14 separate sampled stroke segments.</p>
 <h3>Sensitivity</h3>
 <div class='table-wrap'><table><thead><tr><th scope='col'>Wall distance</th><th scope='col'>Tool length</th><th scope='col'>Shaft setback</th><th scope='col'>Feasible share</th></tr></thead><tbody>
-<tr><td>1.00 m</td><td>0.30 m</td><td>0.10 m</td><td>92.3%</td></tr>
-<tr><td>1.00 m</td><td>0.20 m</td><td>0.10 m</td><td>98.2%</td></tr>
-<tr><td>1.00 m</td><td>0.40 m</td><td>0.10 m</td><td>81.6%</td></tr>
-<tr><td>0.80 m</td><td>0.30 m</td><td>0.10 m</td><td>62.7%</td></tr>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.10 m</td><td>84.9%</td></tr>
+<tr><td>1.00 m</td><td>0.20 m</td><td>0.10 m</td><td>93.4%</td></tr>
+<tr><td>1.00 m</td><td>0.40 m</td><td>0.10 m</td><td>73.2%</td></tr>
+<tr><td>0.80 m</td><td>0.30 m</td><td>0.10 m</td><td>57.0%</td></tr>
 <tr><td>1.20 m</td><td>0.30 m</td><td>0.10 m</td><td>100.0%</td></tr>
-<tr><td>1.00 m</td><td>0.30 m</td><td>0.05 m</td><td>87.9%</td></tr>
-<tr><td>1.00 m</td><td>0.30 m</td><td>0.15 m</td><td>92.3%</td></tr>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.05 m</td><td>84.9%</td></tr>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.15 m</td><td>84.9%</td></tr>
 </tbody></table></div>
 <!-- END ROLLER RESULTS -->
       <ul class="downloads">
         <li><a href="data/v1_1/roller_check.json" download>Numerical report</a></li>
         <li><a href="data/v1_1/sensitivity.csv" download>Sensitivity data</a></li>
         <li><a href="media/v1_1/joint_angles.png">Joint-angle plot</a></li>
+        <li><a href="data/v1_1/stroke_segments.csv" download>Stroke segments</a></li>
+        <li><a href="data/v1_1/continuity_breaks.csv" download>Continuity breaks</a></li>
       </ul>
     </section>
     <section id="errata">

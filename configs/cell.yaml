@@ -31,6 +31,9 @@ tool_radius_m:
 tool_bracket_offset_m:
   value: 0.10
   source: "assumed: roller frame bracket region near the roller; not from coursework"
+tool_bracket_cross_section_m:
+  value: 0.025
+  source: "assumed: square bracket cross-section with side equal to the modelled roller radius; no bracket dimensions in coursework"
 sample_spacing_m:
   value: 0.02
   source: "assumed: Option B study grid"
