@@ -1,0 +1,69 @@
+wall_y_m:
+  value: 1
+  source: "2024 MATLAB, Path Planning XYZ.mlx, finding 5"
+wall_x_limits_m:
+  value: [-0.4,0.4]
+  source: "2024 MATLAB, Path Planning XYZ.mlx, finding 5 and 0.80 m coursework width"
+wall_z_min_m:
+  value: 0.1
+  source: "assumed: avoids floor contact"
+wall_z_max_m:
+  value: 2.8
+  source: "2024 MATLAB, Path Planning XYZ.mlx, finding 5"
+floor_z_m:
+  value: 0
+  source: "assumed: base plane"
+roller_width_m:
+  value: 0.2
+  source: "assumed: v1 reconstruction"
+roller_radius_m:
+  value: 0.025
+  source: "assumed: Option B circular roller"
+tool_length_m:
+  value: 0.3
+  source: "hypothesis: 453 - 153 mm, finding 1; not confirmed"
+link_radii_m:
+  value: [0.12,0.12,0.1,0.08,0.08,0.08]
+  source: "assumed: coarse upper-arm, forearm and wrist capsules; not KUKA geometry"
+tool_radius_m:
+  value: 0.05
+  source: "assumed: coarse tool capsule from flange to roller axis"
+sample_spacing_m:
+  value: 0.02
+  source: "assumed: Option B study grid"
+tilt_range_deg:
+  value: [-30,30]
+  source: "assumed: Option B tilt sweep"
+tilt_step_deg:
+  value: 5
+  source: "assumed: Option B tilt step"
+minimum_seed_count:
+  value: 16
+  source: "assumed: specified deterministic study search"
+rng_seed:
+  value: 42
+  source: "assumed: fixed reproducibility seed"
+joint_margin_deg:
+  value: 5
+  source: "assumed: Option B mechanical range buffer"
+solution_dedup_deg:
+  value: 1
+  source: "assumed: Option B wrap-aware IK deduplication"
+clearance_margin_m:
+  value: 0.02
+  source: "assumed: Option B clearance gate"
+maximum_joint_step_deg:
+  value: 5
+  source: "assumed: Option B adjacent-sample continuity gate"
+position_tolerance_m:
+  value: 0.000001
+  source: "assumed: Option B numerical IK gate"
+orientation_tolerance_rad:
+  value: 0.000001
+  source: "assumed: Option B numerical IK gate"
+sensitivity_tool_lengths_m:
+  value: [0.2,0.4]
+  source: "assumed: Option B tool length sensitivity cases"
+sensitivity_wall_distances_m:
+  value: [0.8,1,1.2]
+  source: "assumed: Option B wall distance sensitivity cases"

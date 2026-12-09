@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Matched the 153 mm coursework model to the upstream KUKA tool0 pose and applied the converted axis limits. v1 used the 453 mm end frame as the flange and illustrative ±π joint bounds.
+- Documented the v1 wall penetration (80/116 samples, worst 0.28 m), end-frame alignment (0 samples within 30°), and headline numbers that followed from the target definitions.
+- Replaced the headline outputs with a sourced sampled roller feasibility study and sensitivity results. The assumed tool capsule can overlap the wall even at an accurately fitted roller contact pose.
+- Published coursework errata while retaining the historical examples and the original Group 9 credit.
+
 ## Unreleased — Research Gallery v2
 
 - Added source-informed 3D workspace, XZ slice, FK reference chain, target overlay, joint trajectory, Cartesian trajectory, 3D Cartesian route and source-model comparison.

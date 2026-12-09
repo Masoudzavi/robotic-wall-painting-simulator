@@ -1,0 +1,6 @@
+wall_distance_m,tool_length_m,feasible_samples,sample_count,feasible_share
+1,0.3,0,544,0.0
+1,0.2,0,544,0.0
+1,0.4,0,544,0.0
+0.8,0.3,0,544,0.0
+1.2,0.3,0,544,0.0

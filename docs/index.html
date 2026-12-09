@@ -1,98 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1422">
-  <meta name="description" content="A reproducible reconstruction of a 2024 MSc robotics design: six-axis forward and inverse kinematics, idealized wall-coverage planning, and fault-tolerant task logic. Open-source Python simulation and interactive case study.">
-  <meta property="og:title" content="Wall Painting Robot | Robotics Engineering Case Study">
-  <meta property="og:description" content="Robotic wall painting: coursework reconstruction, tested Python kinematics, raster planning and simulated recovery logic.">
-  <meta property="og:type" content="website">
-  <title>Wall Painting Robot · Robotics Engineering Case Study</title>
+  <meta name="description" content="A sampled roller wall-painting feasibility check and a documented audit of the original MSc coursework model.">
+  <title>KUKA KR 20 R3100 wall painting feasibility</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to main content</a>
-  <header class="topbar" id="top">
-    <div class="container navbar">
-      <a class="logo" href="#top" aria-label="Wall painting robot project home"><span class="logo-mark">R<span class="logo-dot">.</span></span><span>RESEARCH / <b>ENGINEERING</b></span></a>
-      <nav class="links" aria-label="Primary navigation"><a href="#overview">Overview</a><a href="#laboratory">Interactive lab</a><a href="#methods">Engineering</a><a href="#results">Results</a><a href="#credits">Credits</a><a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/docs/learn/START_HERE.md">Learn</a></nav>
-      <a class="nav-action" href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/README.md" id="source-link" title="Read the repository README and browse the source code on GitHub">Documentation <span aria-hidden="true">↗</span></a>
-    </div>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <nav class="wrap" aria-label="Project navigation">
+      <a href="index.html">Wall-painting study</a>
+      <a href="#results">Results</a>
+      <a href="#errata">Errata</a>
+      <a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/docs/learn/START_HERE.md">Lessons</a>
+      <a href="research.html">Research gallery</a>
+    </nav>
   </header>
-
-  <main id="main">
-    <section class="hero container">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="overline"><span class="pulse"></span> MSc ROBOT MECHANICS · ORIGINAL 2024 / REBUILD 2026</p>
-          <h1>Robotic wall painting, <span class="gradient-text">re-engineered.</span></h1>
-          <p class="hero-intro">From a university manipulator design to a reproducible Python research case study: six-axis kinematics, wall-coverage planning, validation diagnostics and simulated fault recovery.</p>
-          <div class="hero-actions"><a class="btn primary" href="#laboratory">Explore interactive lab <span aria-hidden="true">↗</span></a><a class="btn secondary" href="#methods">View methodology <span aria-hidden="true">↓</span></a><a class="btn secondary" href="research.html">Research Gallery <span aria-hidden="true">↗</span></a></div>
-          <div class="tag-row"><span>6R kinematics</span><span>Python / NumPy</span><span>Motion planning concepts</span><span>Test-driven</span></div>
-        </div>
-        <div class="hero-display">
-          <div class="hero-cap"><span class="live-pip"></span> V1 BASELINE · FAILS WALL CHECK <span class="cap-right">FIG. 01 / POSITION-IK</span></div>
-          <img src="media/position_ik_robot_animation.gif" alt="Animated v1 joint samples showing the arm crossing the wall plane in most samples." width="900" height="530">
-          <div class="hero-display-bottom">v1 result: in 80 of 116 samples the wrist crosses the wall plane (worst 0.28 m), and no sample holds the tool within 30° of the wall normal. Measured in docs/data/baseline_v1.json. Kept as the starting point for v2.</div>
-        </div>
-      </div>
-      <div class="disclosure"><span class="disclosure-icon" aria-hidden="true">ⓘ</span><p>The v1 position-only demo is superseded. See the <a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/README.md#next-research-milestones">v2 roadmap</a> and <a href="data/baseline_v1.json" download>baseline diagnostics</a>. The animation shows computed joint samples from the coursework model. Roller orientation, contact, and hardware clearance remain unvalidated.</p></div>
+  <main class="wrap" id="content">
+    <section class="intro">
+      <h1>KUKA KR 20 R3100 wall painting: a 2024 coursework model, audited and corrected</h1>
+      <!-- BEGIN ROLLER SUMMARY -->
+<p class="result">0 of 544 sampled roller contact targets (0.0%) passed the orientation, joint-limit, clearance and continuity checks with the assumed 0.30 m tool.</p>
+<!-- END ROLLER SUMMARY -->
+      <p class="scope">Sampled software study with assumed tool geometry and coarse capsule clearances. Hardware and dynamics were outside the study.</p>
     </section>
-
-    <section id="overview" class="container section narrative">
-      <div class="section-heading"><span class="eyebrow">01 — THE PROBLEM</span><h2>An industrial robotics problem with real engineering questions.</h2></div>
-      <div class="two-col intro-block"><div><p class="lead">A 2024 Robot Mechanics group project at the University of Rome Tor Vergata examined how a six-axis manipulator could paint a vertical surface using a roller.</p><p>The coursework studied robot selection, DH modelling, working envelopes, path planning, Inventor dynamics, and a proposed paint/refill and sensing workflow.</p></div><div class="feature-note"><span class="note-label">RECONSTRUCTION PHILOSOPHY</span><p>Preserve the original engineering problem. Reimplement the verifiable calculations. Test every numerical claim. Separate planned features from actually implemented behavior.</p><a href="#methods">Read the engineering approach <span aria-hidden="true">↗</span></a></div></div>
+    <div class="visuals">
+      <figure><img src="media/v1_1/roller_check.gif" alt="Computed robot poses with links coloured according to clearance">
+        <figcaption>Sampled robot poses from the roller check.</figcaption></figure>
+      <figure><img src="media/v1_1/wall_feasibility.png" alt="Wall samples coloured by feasibility outcome">
+        <figcaption>Feasibility across the wall sample grid.</figcaption></figure>
+    </div>
+    <section id="results">
+      <h2>Feasibility results</h2>
+      <!-- BEGIN ROLLER RESULTS -->
+<div class='table-wrap'><table><thead><tr><th scope='col'>Measure</th><th scope='col'>Result</th><th scope='col'>Gate</th></tr></thead><tbody>
+<tr><td>Feasible share</td><td>0.0%</td><td>All per-sample gates</td></tr>
+<tr><td>Worst orientation error at a computed IK pose</td><td>1.57e-15 rad</td><td>≤ 1e-06 rad</td></tr>
+<tr><td>Minimum clearance among accepted samples</td><td>Unavailable</td><td>≥ 0.02 m</td></tr>
+<tr><td>Largest accepted joint step</td><td>Unavailable</td><td>≤ 5°</td></tr>
+<tr><td>Branch changes</td><td>Unavailable</td><td>Subject to the joint-step gate</td></tr>
+<tr><td>Minimum |A5|</td><td>Unavailable</td><td>Reported as a diagnostic</td></tr>
+</tbody></table></div>
+<p>The assumed roller axis is 25 mm from the wall. The 50 mm tool capsule extends to that axis, so its signed wall gap is at most -25 mm. The best gap among rejected poses was -25.0 mm. No sample qualified for an accepted trajectory.</p>
+<h3>Sensitivity</h3>
+<div class='table-wrap'><table><thead><tr><th scope='col'>Wall distance</th><th scope='col'>Tool length</th><th scope='col'>Feasible share</th></tr></thead><tbody>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.0%</td></tr>
+<tr><td>1.00 m</td><td>0.20 m</td><td>0.0%</td></tr>
+<tr><td>1.00 m</td><td>0.40 m</td><td>0.0%</td></tr>
+<tr><td>0.80 m</td><td>0.30 m</td><td>0.0%</td></tr>
+<tr><td>1.20 m</td><td>0.30 m</td><td>0.0%</td></tr>
+</tbody></table></div>
+<!-- END ROLLER RESULTS -->
+      <ul class="downloads">
+        <li><a href="data/v1_1/roller_check.json" download>Numerical report</a></li>
+        <li><a href="data/v1_1/sensitivity.csv" download>Sensitivity data</a></li>
+        <li><a href="media/v1_1/joint_angles.png">Joint-angle plot</a></li>
+      </ul>
     </section>
-
-    <section class="lab-section" id="laboratory">
-      <div class="container">
-        <div class="section-heading"><span class="eyebrow">02 — INTERACTIVE LABORATORY</span><h2>Explore the model and painting plan.</h2><p>Two independently scoped visualizations: a source-derived 6R kinematic chain and an idealized Cartesian raster planner. Their simultaneous display does not imply a verified robot-to-wall control solution.</p></div>
-        <div class="lab-shell">
-          <div class="lab-tabs" role="tablist" aria-label="Simulation view">
-            <button class="lab-tab active" role="tab" aria-selected="true" aria-controls="panel-coverage" id="tab-coverage" data-tab="coverage">01 / Wall coverage</button>
-            <button class="lab-tab" role="tab" aria-selected="false" aria-controls="panel-robot" id="tab-robot" data-tab="robot">02 / 6R kinematic explorer</button>
-            <div class="lab-top-label">BROWSER-BASED DEMO · NO ROBOT HARDWARE</div>
-          </div>
-          <div id="panel-coverage" class="lab-panel" role="tabpanel" aria-labelledby="tab-coverage">
-            <div class="lab-main"><div class="canvas-frame"><canvas id="paint-canvas" width="800" height="480" role="img" aria-label="Animated target-only wall raster coverage, shown from the front"></canvas><span class="canvas-stamp">DESIRED CARTESIAN PATH · 2D</span></div>
-              <aside class="lab-aside"><div class="aside-heading">RASTER CONTROL</div>
-                <div class="control-group"><label for="roller-width">Virtual roller width</label><select id="roller-width"><option value="0.1">0.10 m · 8 strokes</option><option value="0.2" selected>0.20 m · 4 strokes</option><option value="0.4">0.40 m · 2 strokes</option></select></div>
-                <div class="control-group"><label for="speed">Playback speed <output id="speed-label">1×</output></label><input type="range" min="1" max="4" step="1" value="1" id="speed"></div>
-                <label class="checkbox-control"><input type="checkbox" id="fault-toggle" checked><span>Inject localization-loss fault at ~40% progress</span></label>
-                <div class="control-row"><button id="play-btn" class="btn primary smaller" type="button">▶ Play simulation</button><button id="reset-btn" class="btn reset" type="button">↺ Reset</button></div>
-                <div class="task-status" role="status" aria-live="polite"><span class="status-label">LOGICAL STATE</span><strong id="task-state">READY</strong><span id="task-detail">No waypoints committed yet.</span></div>
-                <dl class="small-metrics"><div><dt>Logical progress</dt><dd id="progress-label">0 / 116</dd></div><div><dt>Paint coverage</dt><dd id="area-label">0%*</dd></div><div><dt>Duplicate commits</dt><dd id="duplicate-label">0</dd></div></dl>
-              </aside></div>
-            <p class="lab-note">*Coverage and task playback are <strong>idealized software calculations</strong>; fault recovery is a scripted logical event. No paint deposition, sensor measurement, arm motion or real elapsed time is implied.</p>
-          </div>
-          <div id="panel-robot" class="lab-panel" role="tabpanel" aria-labelledby="tab-robot" hidden>
-            <div class="lab-main"><div class="canvas-frame"><canvas id="robot-canvas" width="800" height="480" role="img" aria-label="Interactive stick-model forward kinematics visualization of the six-revolute-joint coursework DH model"></canvas><span class="canvas-stamp">SOURCE-DERIVED DH FK · NOT OEM GEOMETRY</span></div>
-              <aside class="lab-aside"><div class="aside-heading">JOINT ANGLE EXPLORER</div><p class="aside-description">Change individual revolute-joint angles and inspect the computed end-frame position. Sliders use illustrative ±180° limits, not manufacturer constraints.</p><div id="joint-controls" class="joint-controls"></div><button id="joint-reset" class="btn reset full" type="button">↺ Reset joint angles</button><div class="task-status"><span class="status-label">END-FRAME POSITION / METERS</span><strong id="fk-output">X 0.00 · Y 0.00 · Z 0.00</strong></div></aside></div>
-            <p class="lab-note">This wireframe uses the original classroom DH parameters converted to SI units. It is neither the official KUKA model nor a collision-aware or physically calibrated simulator.</p>
-          </div>
-        </div>
-      </div>
+    <section id="errata">
+      <h2>Errata and archived v1 example</h2>
+      <p><a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/docs/errata.md">Read the coursework and v1 errata</a> or <a href="data/baseline_v1.json" download>download the archived baseline</a>.</p>
+      <figure class="archive"><img src="media/position_ik_robot_animation.gif" alt="Archived position-only arm animation crossing the wall plane in most samples" loading="lazy">
+        <figcaption>
+          <!-- BEGIN V1 CAPTION -->
+v1 result: in 80 of 116 samples the wrist crosses the wall plane (worst 0.28 m), and no sample holds the tool within 30° of the wall normal. Measured in docs/data/baseline_v1.json. Kept as the starting point for v2.
+<!-- END V1 CAPTION -->
+        </figcaption>
+      </figure>
     </section>
-
-    <section id="methods" class="container section">
-      <div class="section-heading"><span class="eyebrow">03 — ENGINEERING APPROACH</span><h2>Source-grounded mathematics, rebuilt for reproducibility.</h2></div>
-      <div class="method-grid"><article class="method-card"><span class="method-number">01</span><div class="method-glyph">⌁</div><h3>Robot kinematics</h3><p>Transcribed the six-revolute-joint DH chain, standardized lengths into meters, implemented FK and a geometric Jacobian, and tested the Jacobian against finite differences.</p><span class="method-status">IMPLEMENTED & NUMERICALLY TESTED</span></article><article class="method-card"><span class="method-number">02</span><div class="method-glyph">◎</div><h3>Inverse kinematics</h3><p>Position-only multi-start IK for workspace diagnostics, plus a full-pose numerical IK demonstration on known reachable poses. Real roller TCP and KUKA limits remain unverified.</p><span class="method-status">ISOLATED TESTS · NO PATH CERTIFICATION</span></article><article class="method-card"><span class="method-number">03</span><div class="method-glyph">▤</div><h3>Wall raster & coverage</h3><p>Generated a serpentine sequence of Cartesian wall targets, then estimated the idealized footprint of a synthetic roller width over the 0.8 × 2.8 m teaching scenario.</p><span class="method-status">GEOMETRIC-ONLY OUTPUT</span></article><article class="method-card"><span class="method-number">04</span><div class="method-glyph">⇄</div><h3>Task logic & recovery</h3><p>Modelled refill, approach, sample completion, safe stop and resumption. A waypoint ledger checks that a simulated fault does not lead to duplicate processing.</p><span class="method-status">LOGICAL SIMULATION · SYNTHETIC TIME</span></article></div>
-    </section>
-
-    <section id="results" class="results-section"><div class="container"><div class="section-heading"><span class="eyebrow">04 — REPRODUCIBLE RESULTS</span><h2>Show the evidence. State the limits.</h2><p>Figures, CSV waypoints and JSON logs below are generated by the Python package from the same source-controlled configuration.</p></div><div class="results-grid"><figure class="result-card wide"><img src="media/simulation_overview.png" loading="lazy" alt="Generated graph: coursework DH robot chain and separate idealized 2D wall raster target coverage"><figcaption><strong>Robot model & theoretical wall geometry</strong><span>The left panel shows isolated robot kinematics; the right panel shows geometric wall coverage. Sampled IK does not imply a safe continuous arm motion.</span></figcaption></figure><figure class="result-card wide"><img src="media/task_scenarios.png" loading="lazy" alt="Generated analysis of deterministic logical painting completion for clean, recovered and halted fault scenarios"><figcaption><strong>State-machine fault-injection study</strong><span>Deterministic, synthetic timing; the safe-stop case stops before the pending waypoint, whereas recovery resumes without logical duplicates.</span></figcaption></figure></div>
-      <div class="links-row"><a href="data/metrics.json" download>Download computed metrics.json ↗</a><a href="data/waypoints.csv" download>Download raster waypoints.csv ↗</a><a href="data/task_event_log.json" download>Download recovery event log ↗</a><a href="data/position_ik_joint_samples.csv" download>Download solved joint samples ↗</a></div>
-      <div class="scope-grid"><div><span class="scope-flag yes">TESTED IN SOFTWARE</span><p>Standard-DH FK, Jacobian numerical checks, isolated pose/position IK, cubic interpolation, raster coverage, safe-stop/once-only waypoint logic.</p></div><div><span class="scope-flag no">NOT DEMONSTRATED</span><p>KUKA model calibration, collision-free tool trajectories, real wall contact and 2 N control, torque-limit compliance, paint thickness, physical sensors or ROS 2 execution.</p></div></div>
-    </div></section>
-
-    <section class="container section" id="credits"><div class="section-heading"><span class="eyebrow">05 — PROVENANCE & ACKNOWLEDGEMENT</span><h2>Original coursework. Transparent reconstruction.</h2></div><div class="two-col credits-grid"><div><p><strong>2024 academic work:</strong> Roll Painting Robot, MSc Mechatronics, Robot Mechanics, University of Rome Tor Vergata. The title slide identifies Group 9 contributors Masoud Esmaeili Zavieh Kord, Mohammad Zarvani, Mohammad Hossein Dadfar and Behnam Salehi; course lecturer Dr Matteo Russo.</p><p>Original source material is used as a historical reference. The team's individual technical responsibilities have not been independently established.</p></div><div><p><strong>2026 reconstruction:</strong> independently organized Python implementation and illustrations produced with AI assistance, requiring human review before public release. The coursework DH parameters are not calibrated to any vendor URDF. No third-party CAD files, vendor meshes or teammate-controlled presentation assets are bundled.</p><p>Related upstream model references appear in the project's attribution and reference notes.</p></div></div></section>
-    <section class="container section" id="students" aria-label="Learn with this project">
-      <div class="section-heading"><span class="eyebrow">06 — LEARNING RESOURCES</span><h2>Built to learn from, not just look at.</h2></div>
-      <div class="two-col intro-block"><div><p class="lead">Are you studying robotics or mechatronics?</p><p>Follow guided lessons on Denavit–Hartenberg forward kinematics, inverse kinematics, raster coverage and simulated task recovery. Each lesson points to tested code and includes concrete exercises. The material distinguishes academic modelling from physical robot validation.</p><a class="btn primary" href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/docs/learn/START_HERE.md">Start learning <span aria-hidden="true">↗</span></a></div><div class="feature-note"><span class="note-label">REPRODUCIBLE RESULTS</span><p>Install Python, run the included tests, regenerate the animation and inspect the quantitative results. Propose improvements through GitHub Issues and pull requests.</p><a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/CONTRIBUTING.md">How to contribute <span aria-hidden="true">↗</span></a></div></div>
+    <section id="credits">
+      <h2>Coursework and reconstruction credits</h2>
+      <p>The original 16 January 2024 Group 9 coursework at the University of Rome Tor Vergata credits Masoud Esmaeili Zavieh Kord, Mohammad Zarvani, Mohammad Hossein Dadfar, and Behnam Salehi. The lecturer was Dr Matteo Russo.</p>
+      <p>The code, audit, and figures are an AI-assisted reconstruction. The <a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/third_party/kuka/README.md">upstream KUKA model and its licence</a> are documented in the repository.</p>
     </section>
   </main>
-  <footer><div class="container footer-row"><span>ROBOTICS / OPEN ENGINEERING</span><span>2024 SOURCE PROJECT · 2026 RECONSTRUCTION</span><a href="#top">Back to top ↑</a></div></footer>
 </body>
 </html>

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robotic-wall-painting-simulator"
-version = "1.0.0"
+version = "1.1.0"
 description = "Reproducible educational 6R wall-painting coursework reconstruction: FK/IK, geometric raster planning and deterministic task recovery."
 readme = "README.md"
 license = {text = "MIT"}
