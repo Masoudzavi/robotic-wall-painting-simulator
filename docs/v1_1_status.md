@@ -28,7 +28,7 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 | Out-of-reach case | PASS | All 544 targets at a wall distance of 4.0 m are infeasible. |
 | Generated results and contribution | PASS | README, site, and status results match the generated report. The contribution section contains only the owner placeholder. |
 | Full tests | PASS | 59 tests passed locally on Windows Python 3.12. The v1 audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
-| CI | Pending | [B2 Actions runs](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions?query=branch%3Av1.1%2Fb2-check-release). |
+| CI | PASS | [Python 3.11 and 3.12 on the corrected B2 implementation](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions/runs/48308242072). |
 
 ## Assumptions and sources
 
