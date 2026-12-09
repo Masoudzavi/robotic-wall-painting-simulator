@@ -1,9 +1,10 @@
 # Instructions for coding agents (Codex)
 
-## Goal of v2
-Determine, with measured numbers, whether a KUKA KR 20 R3100 (manufacturer URDF) with a stated roller tool
-can paint a defined wall region with the roller held correctly, moving continuously, without collisions and
-within joint limits. "Cannot, and here is where and why" is an acceptable result.
+## Goal
+
+Goal (v1.1, Option B): an audited, corrected reconstruction of the 2024 coursework. Verify the coursework model
+against the KUKA KR 20 R3100 model, publish errata, and run one feasibility check of roller orientation, joint
+limits, wall/floor clearance and continuity. Larger extensions (mesh collision, dynamics, viewer) are out of scope.
 
 ## Hard rules
 1. Work only on the branch named in the task. Never push to main, never merge, never force-push, never rewrite history.
