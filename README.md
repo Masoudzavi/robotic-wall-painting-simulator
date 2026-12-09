@@ -7,7 +7,7 @@
 > **Scope & safety:** this is a research/educational **software demonstrator**, **not** a deployable robot painting system. Desired wall paths, mathematical reachability and logical task-state simulations are **different** from verified continuous, orientation-constrained, collision-free robot motion. No real paint application, physical force regulation or hardware operation is demonstrated.
 
 > **New to robotics?** Start with the [guided learning path](docs/learn/START_HERE.md), run the small [examples](examples/), and use the [student exercises](docs/learn/EXERCISES.md).  
-> **Hiring or research review?** Read the [verified results](#results-verified-computational-outputs), [source-to-feature traceability](docs/source_to_feature_matrix.md), and [limitations](docs/limitations.md).
+> **Hiring or research review?** Read the [v1 outputs and their limits](#v1-computational-outputs-superseded), [source-to-feature traceability](docs/source_to_feature_matrix.md), and [limitations](docs/limitations.md).
 
 ## See the interactive case study
 
@@ -15,7 +15,9 @@ The [interactive project website](https://masoudzavi.github.io/robotic-wall-pain
 
 ![Computed 6R joint configurations for each position-only wall target](docs/media/position_ik_robot_animation.gif)
 
-This animated arm is **numerically following Cartesian positions only** on the uncalibrated source-derived DH chain. It does not validate tool orientation, collisions, physical timing, contact force, or trajectory safety.
+v1 result: in 80 of 116 samples the wrist crosses the wall plane (worst 0.28 m), and no sample holds the tool within 30° of the wall normal. Measured in docs/data/baseline_v1.json. Kept as the starting point for v2.
+
+The v1 position-only demo is superseded. See the [v2 roadmap](#next-research-milestones) and [baseline diagnostics](docs/data/baseline_v1.json). The diagnostic uses straight link centrelines, an infinite wall plane, and the coursework end frame. It measures the recorded samples in the coursework model. Hardware clearance and roller contact still require separate validation.
 
 [View the separate idealized raster GIF](docs/media/coverage_animation.gif).
 
@@ -37,7 +39,7 @@ Browse the [numerical data](docs/data/research/), [eight figures](docs/media/res
 
 The [joint-limit compatibility report](docs/data/research/joint_limit_compatibility.json) identifies 10 angles outside the historical workspace study bounds. It compares two coursework records in their recorded degree convention. Physical KUKA feasibility would require a calibrated model and verified limits. The joint and Cartesian examples interpolate separate waypoint tables.
 
-## Results: verified computational outputs
+## v1 computational outputs (superseded)
 
 All numbers below are produced by `python -m wall_painting.release --out docs` and committed in [`docs/data/metrics.json`](docs/data/metrics.json):
 
@@ -46,13 +48,9 @@ All numbers below are produced by `python -m wall_painting.release --out docs` a
 | Robot kinematic model | 6 revolute joints | Source-derived DH chain; **not** calibrated KUKA geometry |
 | Example wall | 0.8 × 2.8 m | Dimension in main 2024 course slides |
 | Assumed virtual roller width | 0.20 m | Demonstration input, **not** a measured roller |
-| Desired Cartesian targets | 116 | 4 serpentine strokes × 29 vertically sampled points |
-| Theoretical footprint | 100% | Geometric model **only**, *not* applied paint |
-| Position-only IK at sampled wall targets | 116 / 116 targets within 1 mm | Sequential joint samples; **not** full-pose, collision-free motion |
 | Largest sampled joint increment | 0.204 rad | Per-waypoint numeric difference; **not** motor speed or dynamics |
 | Independently seeded isolated IK checks | 12 / 12 targets solved | Additional sparse diagnostic; no collision check |
-| Fault-and-recover logical simulation | 116 / 116 once | Deterministic waypoint ledger; no physical execution |
-| Logical duplicate commits | 0 | Software invariant, not a hardware reliability result |
+| Fault-and-recover logical simulation | Each target recorded once | Deterministic waypoint ledger with virtual timing |
 | Example recovery delay | 2.0 s | **Configured virtual duration**, not benchmark or real-time measurement |
 
 ![Task scenarios with a synthetic fault](docs/media/task_scenarios.png)
@@ -103,6 +101,12 @@ To generate the earlier standalone numerical baseline:
 
 ```bash
 python -m wall_painting.demo --output outputs
+```
+
+To audit the published v1 joint samples and regenerate `docs/data/baseline_v1.json`:
+
+```bash
+python -m wall_painting.feasibility
 ```
 
 ## Repository structure
@@ -169,10 +173,12 @@ The [`MIT license`](LICENSE) covers the 2026 reconstruction's software, document
 
 ## Next research milestones
 
-1. Verify a manufacturer-model joint/link convention and tool frame using licensed `kr20_r3100` URDF resources; retain an explicit mapping from the classroom DH model.
-2. Solve full end-effector orientation and continuous joint-space waypoint tracking, including singularity/joint-limit handling and explicit collision detection.
-3. Model the roller contact geometry and virtual paint container as constrained obstacles; quantify collision clearance and path failures.
-4. Reconstruct rigid-body dynamics only after inspecting mass properties, inertia units, frames and realistic constraints.
-5. Extend into ROS 2 / MoveIt 2 with a validated environment and carefully labelled simulated state-machine integration.
+- M0 Baseline as failing tests: done (see docs/data/baseline_v1.json).
+- M1 One verified robot model: adopt the KUKA KR 20 R3100 URDF, map the coursework DH table to it, source every tool and cell value.
+- M2 Oriented, continuous paths: closed-form IK, roller held normal to the wall, no configuration jumps, URDF joint limits.
+- M3 Collisions and feasibility: mesh-based clearance to wall, floor and itself; wall feasibility map; base placement study.
+- M4 Dynamics: inverse dynamics with URDF inertials and the tool; torques against effort limits; comparison with the 2024 Inventor study.
+- M5 Visuals and lessons: 3D viewer with clearance colouring; notebook lessons.
+- M6 Release v2.0.0: rewritten README, contribution statement, changelog naming the v1 errors.
 
 **This repository must not be used to drive a physical robot without independent, professional safety engineering and validation.**

@@ -138,22 +138,13 @@ function setupJointControls(){const wrap=$('#joint-controls');joints.forEach((va
   range.addEventListener('input',()=>{joints[i]=Number(range.value);output.textContent=`${joints[i]}°`;drawRobot();});
   div.append(label,range);wrap.append(div);
 });}
-async function importComputedMetrics(){
-  try{const r=await fetch('data/metrics.json',{cache:'no-store'});if(!r.ok)return;
-    const report=await r.json();
-    $('[data-metric="waypoints"]').textContent=String(report.raster_waypoint_count);
-    $('[data-metric="strokes"]').textContent=String(report.raster_stroke_count).padStart(2,'0');
-    $('[data-metric="coverage"]').textContent=`${(100*report.idealized_geometric_coverage_fraction).toFixed(0)}%`;
-    $('[data-metric="duplicates"]').textContent=String(report.logic_task_scenarios.fault_and_resume.duplicate_waypoints);
-  }catch(_err){/* file:// URLs cannot fetch; statically authored fallback remains. */}
-}
 function setupTabs(){for(const button of $all('.lab-tab'))button.addEventListener('click',()=>{
   $all('.lab-tab').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});
   const isCoverage=button.dataset.tab==='coverage';$('#panel-coverage').hidden=!isCoverage;$('#panel-robot').hidden=isCoverage;
   if(!isCoverage)drawRobot();
 });}
 function init(){
-  setupTabs();setupJointControls();resetCoverage();drawRobot();importComputedMetrics();
+  setupTabs();setupJointControls();resetCoverage();drawRobot();
   $('#play-btn').addEventListener('click',()=>{if(model.state==='COMPLETE')resetCoverage();model.playing=!model.playing;$('#play-btn').textContent=model.playing?'Ⅱ Pause':'▶ Continue';});
   $('#reset-btn').addEventListener('click',resetCoverage);
   $('#roller-width').addEventListener('change',e=>{model.roller=Number(e.target.value);resetCoverage();});

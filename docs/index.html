@@ -34,21 +34,12 @@
           <div class="tag-row"><span>6R kinematics</span><span>Python / NumPy</span><span>Motion planning concepts</span><span>Test-driven</span></div>
         </div>
         <div class="hero-display">
-          <div class="hero-cap"><span class="live-pip"></span> COMPUTATIONAL PREVIEW <span class="cap-right">FIG. 01 / POSITION-IK</span></div>
-          <img src="media/position_ik_robot_animation.gif" alt="Computational animation of separate six-axis position-only IK configurations at successive wall targets; tool orientation, collision clearance and real painting are not validated." width="900" height="530">
-          <div class="hero-display-bottom"><span>0.8 × 2.8 m source example</span><span>NO PHYSICAL ROBOT CLAIMS</span></div>
+          <div class="hero-cap"><span class="live-pip"></span> V1 BASELINE · FAILS WALL CHECK <span class="cap-right">FIG. 01 / POSITION-IK</span></div>
+          <img src="media/position_ik_robot_animation.gif" alt="Animated v1 joint samples showing the arm crossing the wall plane in most samples." width="900" height="530">
+          <div class="hero-display-bottom">v1 result: in 80 of 116 samples the wrist crosses the wall plane (worst 0.28 m), and no sample holds the tool within 30° of the wall normal. Measured in docs/data/baseline_v1.json. Kept as the starting point for v2.</div>
         </div>
       </div>
-      <div class="disclosure"><span class="disclosure-icon" aria-hidden="true">ⓘ</span><p><strong>Scope:</strong> the animation shows computed arm configurations for individual <em>position-only</em> target samples, <strong>not</strong> a verified collision-free, oriented or physically timed painting trajectory. This is a research/educational reconstruction, not a deployable painting system.</p></div>
-    </section>
-
-    <section class="stats-rail" aria-label="Verified software facts">
-      <div class="container stats-grid">
-        <div class="stat"><strong data-metric="waypoints">116</strong><span>planned Cartesian targets</span></div>
-        <div class="stat"><strong data-metric="strokes">04</strong><span>idealized vertical strokes</span></div>
-        <div class="stat"><strong data-metric="coverage">100%</strong><span>theoretical wall footprint</span></div>
-        <div class="stat"><strong data-metric="duplicates">0</strong><span>duplicate logical waypoint commits</span></div>
-      </div>
+      <div class="disclosure"><span class="disclosure-icon" aria-hidden="true">ⓘ</span><p>The v1 position-only demo is superseded. See the <a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/README.md#next-research-milestones">v2 roadmap</a> and <a href="data/baseline_v1.json" download>baseline diagnostics</a>. The animation shows computed joint samples from the coursework model. Roller orientation, contact, and hardware clearance remain unvalidated.</p></div>
     </section>
 
     <section id="overview" class="container section narrative">
