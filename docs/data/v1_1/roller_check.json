@@ -115,10 +115,24 @@
     "sensitivity_wall_distances_m": {
       "value": [
         0.8,
-        1,
-        1.2
+        0.85,
+        0.9,
+        0.95,
+        1.0,
+        1.05,
+        1.1,
+        1.15,
+        1.2,
+        1.25,
+        1.3,
+        1.35,
+        1.4,
+        1.45,
+        1.5,
+        1.55,
+        1.6
       ],
-      "source": "assumed: Option B wall distance sensitivity cases"
+      "source": "assumed: owner-requested base-distance sweep in 0.05 m steps"
     },
     "sensitivity_tool_bracket_offsets_m": {
       "value": [
@@ -160,6 +174,45 @@
       0.11999999999999997
     ],
     "total_sampled_segment_length_m": 8.959999999999999,
+    "longest_segments_by_stroke": [
+      {
+        "x_m": -0.30000000000000004,
+        "segment_count": 3,
+        "length_m": 2.06,
+        "z_range_m": [
+          0.7399999999999999,
+          2.8
+        ]
+      },
+      {
+        "x_m": -0.10000000000000003,
+        "segment_count": 4,
+        "length_m": 1.98,
+        "z_range_m": [
+          0.8199999999999998,
+          2.8
+        ]
+      },
+      {
+        "x_m": 0.09999999999999998,
+        "segment_count": 4,
+        "length_m": 1.98,
+        "z_range_m": [
+          0.8199999999999998,
+          2.8
+        ]
+      },
+      {
+        "x_m": 0.30000000000000004,
+        "segment_count": 3,
+        "length_m": 2.06,
+        "z_range_m": [
+          0.7399999999999999,
+          2.8
+        ]
+      }
+    ],
+    "continuous_paintable_length_m": 8.08,
     "minimum_accepted_joint_limit_margin_deg": 5.016796148161859,
     "clearance_failures_by_body": {
       "tool_bracket": 44
@@ -72055,6 +72108,45 @@
         0.11999999999999997
       ],
       "total_sampled_segment_length_m": 8.959999999999999,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.06,
+          "z_range_m": [
+            0.7399999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 4,
+          "length_m": 1.98,
+          "z_range_m": [
+            0.8199999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 4,
+          "length_m": 1.98,
+          "z_range_m": [
+            0.8199999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.06,
+          "z_range_m": [
+            0.7399999999999999,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.08,
       "minimum_accepted_joint_limit_margin_deg": 5.016796148161859,
       "clearance_failures_by_body": {
         "tool_bracket": 44
@@ -72097,6 +72189,45 @@
         0.07999999999999999
       ],
       "total_sampled_segment_length_m": 9.92,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.18,
+          "z_range_m": [
+            0.6199999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 3,
+          "length_m": 2.06,
+          "z_range_m": [
+            0.7399999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 3,
+          "length_m": 2.06,
+          "z_range_m": [
+            0.7399999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.22,
+          "z_range_m": [
+            0.58,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.52,
       "minimum_accepted_joint_limit_margin_deg": 5.035785283128291,
       "clearance_failures_by_body": {
         "tool_bracket": 22
@@ -72145,6 +72276,45 @@
         0.0
       ],
       "total_sampled_segment_length_m": 7.6,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 6,
+          "length_m": 2.0,
+          "z_range_m": [
+            0.7999999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 3,
+          "length_m": 1.7,
+          "z_range_m": [
+            1.0999999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 3,
+          "length_m": 1.7,
+          "z_range_m": [
+            1.0999999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 6,
+          "length_m": 2.0,
+          "z_range_m": [
+            0.7999999999999998,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 7.4,
       "minimum_accepted_joint_limit_margin_deg": 5.073968330422957,
       "clearance_failures_by_body": {
         "A2_to_A3": 38,
@@ -72182,6 +72352,45 @@
         0.0
       ],
       "total_sampled_segment_length_m": 6.08,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 1.64,
+          "z_range_m": [
+            1.16,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 1,
+          "length_m": 1.4,
+          "z_range_m": [
+            1.4,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 1,
+          "length_m": 1.4,
+          "z_range_m": [
+            1.4,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 1.64,
+          "z_range_m": [
+            1.16,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 6.08,
       "minimum_accepted_joint_limit_margin_deg": 5.038878710352776,
       "clearance_failures_by_body": {
         "A2_to_A3": 104,
@@ -72197,6 +72406,502 @@
       "largest_joint_step_deg": 1.3593792200964494,
       "branch_changes": 0,
       "minimum_abs_a5_deg": 47.89967331817086
+    },
+    {
+      "wall_distance_m": 0.85,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 343,
+      "feasible_share": 0.6305147058823529,
+      "reasons": {
+        "clearance": 120,
+        "continuity": 5,
+        "feasible": 343,
+        "joint_limit": 76
+      },
+      "uninterrupted_segment_count": 14,
+      "segment_lengths_m": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.78,
+        1.5,
+        1.5,
+        1.78,
+        0.019999999999999962,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "total_sampled_segment_length_m": 6.58,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 6,
+          "length_m": 1.78,
+          "z_range_m": [
+            1.0199999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 1,
+          "length_m": 1.5,
+          "z_range_m": [
+            1.2999999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 1,
+          "length_m": 1.5,
+          "z_range_m": [
+            1.2999999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 6,
+          "length_m": 1.78,
+          "z_range_m": [
+            1.0199999999999998,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 6.5600000000000005,
+      "minimum_accepted_joint_limit_margin_deg": 5.00578649248078,
+      "clearance_failures_by_body": {
+        "A2_to_A3": 76,
+        "tool_bracket": 44
+      },
+      "seed_solves": 76128,
+      "worst_orientation_error_rad": 1.872899508372419e-15,
+      "worst_position_error_m": 2.1227118734977617e-15,
+      "minimum_accepted_clearance_m": 0.02000000000000071,
+      "best_rejected_clearance_m": 0.02500000000000035,
+      "largest_joint_step_deg": 2.907137586331642,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 43.58160446227929
+    },
+    {
+      "wall_distance_m": 0.9,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 385,
+      "feasible_share": 0.7077205882352942,
+      "reasons": {
+        "clearance": 85,
+        "continuity": 4,
+        "feasible": 385,
+        "joint_limit": 70
+      },
+      "uninterrupted_segment_count": 11,
+      "segment_lengths_m": [
+        0.04000000000000001,
+        0.03999999999999998,
+        0.05999999999999994,
+        1.96,
+        1.64,
+        0.0,
+        1.64,
+        1.96,
+        0.05999999999999994,
+        0.03999999999999998,
+        0.04000000000000001
+      ],
+      "total_sampled_segment_length_m": 7.4799999999999995,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 4,
+          "length_m": 1.96,
+          "z_range_m": [
+            0.8399999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 1,
+          "length_m": 1.64,
+          "z_range_m": [
+            1.16,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.64,
+          "z_range_m": [
+            1.16,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 4,
+          "length_m": 1.96,
+          "z_range_m": [
+            0.8399999999999999,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 7.199999999999999,
+      "minimum_accepted_joint_limit_margin_deg": 5.132258907639795,
+      "clearance_failures_by_body": {
+        "A2_to_A3": 47,
+        "tool_bracket": 38
+      },
+      "seed_solves": 79328,
+      "worst_orientation_error_rad": 1.6972504900123506e-15,
+      "worst_position_error_m": 1.894711961311747e-15,
+      "minimum_accepted_clearance_m": 0.020000000000000143,
+      "best_rejected_clearance_m": 0.02391055321565497,
+      "largest_joint_step_deg": 2.99015892522662,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 38.415280982028335
+    },
+    {
+      "wall_distance_m": 0.95,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 421,
+      "feasible_share": 0.7738970588235294,
+      "reasons": {
+        "clearance": 65,
+        "continuity": 12,
+        "feasible": 421,
+        "joint_limit": 46
+      },
+      "uninterrupted_segment_count": 19,
+      "segment_lengths_m": [
+        0.07999999999999999,
+        0.07999999999999996,
+        0.020000000000000018,
+        2.0,
+        1.8199999999999998,
+        0.019999999999999962,
+        0.0,
+        0.0,
+        0.0,
+        0.01999999999999999,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.8199999999999998,
+        2.0,
+        0.09999999999999998,
+        0.07999999999999996,
+        0.0
+      ],
+      "total_sampled_segment_length_m": 8.04,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 4,
+          "length_m": 2.0,
+          "z_range_m": [
+            0.7999999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 5,
+          "length_m": 1.8199999999999998,
+          "z_range_m": [
+            0.9799999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 6,
+          "length_m": 1.8199999999999998,
+          "z_range_m": [
+            0.9799999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 4,
+          "length_m": 2.0,
+          "z_range_m": [
+            0.7999999999999998,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 7.64,
+      "minimum_accepted_joint_limit_margin_deg": 5.1369664963656305,
+      "clearance_failures_by_body": {
+        "A2_to_A3": 13,
+        "tool_bracket": 52
+      },
+      "seed_solves": 81824,
+      "worst_orientation_error_rad": 1.7756991990514803e-15,
+      "worst_position_error_m": 2.132668787380004e-15,
+      "minimum_accepted_clearance_m": 0.020000000000000323,
+      "best_rejected_clearance_m": 0.02500000000000045,
+      "largest_joint_step_deg": 2.9821244377222804,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 31.773732714174987
+    },
+    {
+      "wall_distance_m": 1.05,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 486,
+      "feasible_share": 0.8933823529411765,
+      "reasons": {
+        "clearance": 40,
+        "continuity": 6,
+        "feasible": 486,
+        "joint_limit": 12
+      },
+      "uninterrupted_segment_count": 14,
+      "segment_lengths_m": [
+        0.16,
+        0.18000000000000005,
+        2.14,
+        2.04,
+        0.12,
+        0.07999999999999996,
+        0.0,
+        0.09999999999999998,
+        0.09999999999999998,
+        0.0,
+        2.04,
+        2.14,
+        0.21999999999999997,
+        0.11999999999999997
+      ],
+      "total_sampled_segment_length_m": 9.44,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.14,
+          "z_range_m": [
+            0.6599999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 4,
+          "length_m": 2.04,
+          "z_range_m": [
+            0.7599999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 4,
+          "length_m": 2.04,
+          "z_range_m": [
+            0.7599999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.14,
+          "z_range_m": [
+            0.6599999999999999,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.36,
+      "minimum_accepted_joint_limit_margin_deg": 5.021087276043488,
+      "clearance_failures_by_body": {
+        "tool_bracket": 40
+      },
+      "seed_solves": 88832,
+      "worst_orientation_error_rad": 1.770361150878355e-15,
+      "worst_position_error_m": 1.864381496268959e-15,
+      "minimum_accepted_clearance_m": 0.020000000000000018,
+      "best_rejected_clearance_m": 0.025000000000000563,
+      "largest_joint_step_deg": 3.0713608028937744,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 16.177150997174692
+    },
+    {
+      "wall_distance_m": 1.1,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 516,
+      "feasible_share": 0.9485294117647058,
+      "reasons": {
+        "clearance": 20,
+        "continuity": 8,
+        "feasible": 516
+      },
+      "uninterrupted_segment_count": 14,
+      "segment_lengths_m": [
+        0.28,
+        0.21999999999999997,
+        2.12,
+        2.08,
+        0.0,
+        0.19999999999999996,
+        0.11999999999999997,
+        0.16,
+        0.16000000000000003,
+        0.0,
+        2.08,
+        2.28,
+        0.30000000000000004,
+        0.04000000000000001
+      ],
+      "total_sampled_segment_length_m": 10.040000000000001,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.12,
+          "z_range_m": [
+            0.6799999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 4,
+          "length_m": 2.08,
+          "z_range_m": [
+            0.7199999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 4,
+          "length_m": 2.08,
+          "z_range_m": [
+            0.7199999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.28,
+          "z_range_m": [
+            0.5199999999999999,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.56,
+      "minimum_accepted_joint_limit_margin_deg": 5.057273619949484,
+      "clearance_failures_by_body": {
+        "tool_bracket": 20
+      },
+      "seed_solves": 97280,
+      "worst_orientation_error_rad": 1.872802384251652e-15,
+      "worst_position_error_m": 1.897961898453677e-15,
+      "minimum_accepted_clearance_m": 0.020000000000000018,
+      "best_rejected_clearance_m": 0.02500000000000124,
+      "largest_joint_step_deg": 4.666630612511854,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 9.080215754424598
+    },
+    {
+      "wall_distance_m": 1.15,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 536,
+      "feasible_share": 0.9852941176470589,
+      "reasons": {
+        "continuity": 8,
+        "feasible": 536
+      },
+      "uninterrupted_segment_count": 12,
+      "segment_lengths_m": [
+        2.7,
+        2.0,
+        0.06000000000000005,
+        0.020000000000000018,
+        0.33999999999999997,
+        0.11999999999999997,
+        0.21999999999999995,
+        0.24,
+        0.020000000000000018,
+        0.09999999999999998,
+        1.96,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.48,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 5,
+          "length_m": 2.0,
+          "z_range_m": [
+            0.7999999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 5,
+          "length_m": 1.96,
+          "z_range_m": [
+            0.8399999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 9.36,
+      "minimum_accepted_joint_limit_margin_deg": 5.030885739327886,
+      "clearance_failures_by_body": {},
+      "seed_solves": 107296,
+      "worst_orientation_error_rad": 1.799909199727105e-15,
+      "worst_position_error_m": 1.9856878846243655e-15,
+      "minimum_accepted_clearance_m": 0.020724748208426822,
+      "best_rejected_clearance_m": 0.025000000000001004,
+      "largest_joint_step_deg": 4.984924290730407,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 9.892664081707377
     },
     {
       "wall_distance_m": 1.2,
@@ -72216,6 +72921,45 @@
         2.7
       ],
       "total_sampled_segment_length_m": 10.8,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 10.8,
       "minimum_accepted_joint_limit_margin_deg": 5.380819475109121,
       "clearance_failures_by_body": {},
       "seed_solves": 112640,
@@ -72226,6 +72970,574 @@
       "largest_joint_step_deg": 4.924048956066672,
       "branch_changes": 0,
       "minimum_abs_a5_deg": 7.89101488187561
+    },
+    {
+      "wall_distance_m": 1.25,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 542,
+      "feasible_share": 0.9963235294117647,
+      "reasons": {
+        "continuity": 2,
+        "feasible": 542
+      },
+      "uninterrupted_segment_count": 6,
+      "segment_lengths_m": [
+        2.7,
+        2.66,
+        0.0,
+        1.0199999999999998,
+        1.64,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.72,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 2,
+          "length_m": 2.66,
+          "z_range_m": [
+            0.14,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.64,
+          "z_range_m": [
+            1.16,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 9.700000000000001,
+      "minimum_accepted_joint_limit_margin_deg": 7.935273624968744,
+      "clearance_failures_by_body": {},
+      "seed_solves": 112832,
+      "worst_orientation_error_rad": 2.461027984248844e-15,
+      "worst_position_error_m": 2.325223243664635e-15,
+      "minimum_accepted_clearance_m": 0.020474574389748437,
+      "best_rejected_clearance_m": 0.025000000000001014,
+      "largest_joint_step_deg": 4.904267492035374,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 7.336280151306314
+    },
+    {
+      "wall_distance_m": 1.3,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 542,
+      "feasible_share": 0.9963235294117647,
+      "reasons": {
+        "continuity": 2,
+        "feasible": 542
+      },
+      "uninterrupted_segment_count": 6,
+      "segment_lengths_m": [
+        2.7,
+        2.62,
+        0.04000000000000001,
+        1.28,
+        1.38,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.72,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 2,
+          "length_m": 2.62,
+          "z_range_m": [
+            0.18,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.38,
+          "z_range_m": [
+            1.42,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 9.4,
+      "minimum_accepted_joint_limit_margin_deg": 10.235908594658014,
+      "clearance_failures_by_body": {},
+      "seed_solves": 112960,
+      "worst_orientation_error_rad": 2.335960386832868e-15,
+      "worst_position_error_m": 1.9984014443252818e-15,
+      "minimum_accepted_clearance_m": 0.020000000000000268,
+      "best_rejected_clearance_m": 0.025000000000000352,
+      "largest_joint_step_deg": 4.958418901132463,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 6.7792272915799785
+    },
+    {
+      "wall_distance_m": 1.35,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 542,
+      "feasible_share": 0.9963235294117647,
+      "reasons": {
+        "continuity": 2,
+        "feasible": 542
+      },
+      "uninterrupted_segment_count": 6,
+      "segment_lengths_m": [
+        2.7,
+        1.7999999999999998,
+        0.8599999999999999,
+        1.32,
+        1.3399999999999999,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.72,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 2,
+          "length_m": 1.7999999999999998,
+          "z_range_m": [
+            0.9999999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.3399999999999999,
+          "z_range_m": [
+            1.46,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.54,
+      "minimum_accepted_joint_limit_margin_deg": 12.560862631689048,
+      "clearance_failures_by_body": {},
+      "seed_solves": 113088,
+      "worst_orientation_error_rad": 1.8227537922751596e-15,
+      "worst_position_error_m": 1.9891280697202825e-15,
+      "minimum_accepted_clearance_m": 0.020000000000000115,
+      "best_rejected_clearance_m": 0.025000000000000345,
+      "largest_joint_step_deg": 4.862575139995658,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 7.360314941815517
+    },
+    {
+      "wall_distance_m": 1.4,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 542,
+      "feasible_share": 0.9963235294117647,
+      "reasons": {
+        "continuity": 2,
+        "feasible": 542
+      },
+      "uninterrupted_segment_count": 6,
+      "segment_lengths_m": [
+        2.7,
+        1.76,
+        0.8999999999999999,
+        1.36,
+        1.3,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.72,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 2,
+          "length_m": 1.76,
+          "z_range_m": [
+            1.0399999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.36,
+          "z_range_m": [
+            0.1,
+            1.46
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.52,
+      "minimum_accepted_joint_limit_margin_deg": 14.845064096403291,
+      "clearance_failures_by_body": {},
+      "seed_solves": 113152,
+      "worst_orientation_error_rad": 2.379496781750039e-15,
+      "worst_position_error_m": 2.175274070172538e-15,
+      "minimum_accepted_clearance_m": 0.020000000000000018,
+      "best_rejected_clearance_m": 0.025000000000000334,
+      "largest_joint_step_deg": 4.877744784572498,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 7.214749511819805
+    },
+    {
+      "wall_distance_m": 1.45,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 542,
+      "feasible_share": 0.9963235294117647,
+      "reasons": {
+        "continuity": 2,
+        "feasible": 542
+      },
+      "uninterrupted_segment_count": 6,
+      "segment_lengths_m": [
+        2.7,
+        1.72,
+        0.94,
+        1.22,
+        1.44,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.72,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 2,
+          "length_m": 1.72,
+          "z_range_m": [
+            1.0799999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.44,
+          "z_range_m": [
+            1.3599999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.56,
+      "minimum_accepted_joint_limit_margin_deg": 17.178165102804996,
+      "clearance_failures_by_body": {},
+      "seed_solves": 113152,
+      "worst_orientation_error_rad": 1.8303824388823008e-15,
+      "worst_position_error_m": 1.9005983804298843e-15,
+      "minimum_accepted_clearance_m": 0.020000000000000157,
+      "best_rejected_clearance_m": 0.02500000000000035,
+      "largest_joint_step_deg": 4.850378532532201,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 7.194756431569426
+    },
+    {
+      "wall_distance_m": 1.5,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 542,
+      "feasible_share": 0.9963235294117647,
+      "reasons": {
+        "continuity": 2,
+        "feasible": 542
+      },
+      "uninterrupted_segment_count": 6,
+      "segment_lengths_m": [
+        2.7,
+        1.68,
+        0.9799999999999999,
+        1.26,
+        1.4,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.72,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 2,
+          "length_m": 1.68,
+          "z_range_m": [
+            1.1199999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.4,
+          "z_range_m": [
+            1.4,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.48,
+      "minimum_accepted_joint_limit_margin_deg": 19.414075054144774,
+      "clearance_failures_by_body": {},
+      "seed_solves": 113152,
+      "worst_orientation_error_rad": 2.2377312140277928e-15,
+      "worst_position_error_m": 2.050158411106494e-15,
+      "minimum_accepted_clearance_m": 0.020724748208427044,
+      "best_rejected_clearance_m": 0.02500000000000035,
+      "largest_joint_step_deg": 4.8794256526286945,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 6.940407764038654
+    },
+    {
+      "wall_distance_m": 1.55,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 542,
+      "feasible_share": 0.9963235294117647,
+      "reasons": {
+        "continuity": 2,
+        "feasible": 542
+      },
+      "uninterrupted_segment_count": 6,
+      "segment_lengths_m": [
+        2.7,
+        1.66,
+        0.9999999999999999,
+        1.28,
+        1.38,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.72,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 2,
+          "length_m": 1.66,
+          "z_range_m": [
+            1.14,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.38,
+          "z_range_m": [
+            1.42,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.44,
+      "minimum_accepted_joint_limit_margin_deg": 21.637486331413214,
+      "clearance_failures_by_body": {},
+      "seed_solves": 113152,
+      "worst_orientation_error_rad": 1.977236933493826e-15,
+      "worst_position_error_m": 1.8914564400730272e-15,
+      "minimum_accepted_clearance_m": 0.020724748208427485,
+      "best_rejected_clearance_m": 0.025000000000000123,
+      "largest_joint_step_deg": 4.825358910427387,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 6.698179521659965
+    },
+    {
+      "wall_distance_m": 1.6,
+      "tool_length_m": 0.3,
+      "tool_bracket_offset_m": 0.1,
+      "sample_count": 544,
+      "feasible_samples": 542,
+      "feasible_share": 0.9963235294117647,
+      "reasons": {
+        "continuity": 2,
+        "feasible": 542
+      },
+      "uninterrupted_segment_count": 6,
+      "segment_lengths_m": [
+        2.7,
+        1.6199999999999999,
+        1.04,
+        1.5,
+        1.16,
+        2.7
+      ],
+      "total_sampled_segment_length_m": 10.72,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 2,
+          "length_m": 1.6199999999999999,
+          "z_range_m": [
+            1.18,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 2,
+          "length_m": 1.5,
+          "z_range_m": [
+            0.1,
+            1.5999999999999999
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 1,
+          "length_m": 2.7,
+          "z_range_m": [
+            0.1,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.52,
+      "minimum_accepted_joint_limit_margin_deg": 23.77739164504962,
+      "clearance_failures_by_body": {},
+      "seed_solves": 113152,
+      "worst_orientation_error_rad": 1.683209805705647e-15,
+      "worst_position_error_m": 1.7817696036042146e-15,
+      "minimum_accepted_clearance_m": 0.02000000000000003,
+      "best_rejected_clearance_m": 0.024999999999999904,
+      "largest_joint_step_deg": 4.552744369773559,
+      "branch_changes": 0,
+      "minimum_abs_a5_deg": 6.588513163290004
     },
     {
       "wall_distance_m": 1,
@@ -72258,6 +73570,45 @@
         0.11999999999999997
       ],
       "total_sampled_segment_length_m": 8.959999999999999,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.06,
+          "z_range_m": [
+            0.7399999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 4,
+          "length_m": 1.98,
+          "z_range_m": [
+            0.8199999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 4,
+          "length_m": 1.98,
+          "z_range_m": [
+            0.8199999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.06,
+          "z_range_m": [
+            0.7399999999999999,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.08,
       "minimum_accepted_joint_limit_margin_deg": 5.016796148161859,
       "clearance_failures_by_body": {
         "tool_bracket": 20,
@@ -72303,6 +73654,45 @@
         0.11999999999999997
       ],
       "total_sampled_segment_length_m": 8.959999999999999,
+      "longest_segments_by_stroke": [
+        {
+          "x_m": -0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.06,
+          "z_range_m": [
+            0.7399999999999999,
+            2.8
+          ]
+        },
+        {
+          "x_m": -0.10000000000000003,
+          "segment_count": 4,
+          "length_m": 1.98,
+          "z_range_m": [
+            0.8199999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.09999999999999998,
+          "segment_count": 4,
+          "length_m": 1.98,
+          "z_range_m": [
+            0.8199999999999998,
+            2.8
+          ]
+        },
+        {
+          "x_m": 0.30000000000000004,
+          "segment_count": 3,
+          "length_m": 2.06,
+          "z_range_m": [
+            0.7399999999999999,
+            2.8
+          ]
+        }
+      ],
+      "continuous_paintable_length_m": 8.08,
       "minimum_accepted_joint_limit_margin_deg": 5.016796148161859,
       "clearance_failures_by_body": {
         "tool_bracket": 44

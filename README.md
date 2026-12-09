@@ -1,15 +1,24 @@
 # KUKA KR 20 R3100 wall painting: a 2024 coursework model, audited and corrected
 
 <!-- BEGIN ROLLER SUMMARY -->
-462 of 544 sampled roller contact targets (84.9%) passed the orientation, joint-limit, clearance and continuity checks with the assumed 0.30 m tool. This percentage counts sampled targets and does not measure continuous painting coverage.
+At the 2024 base distance of 1.00 m, all four strokes share an uninterrupted sampled run from z = 0.82 to 2.80 m. Bracket clearance and joint limits block z = 0.36–0.80 m on the inner strokes and 0.44–0.72 m on the outer strokes. Below these bands, accepted targets form short, disconnected sampled runs.
+
+The smallest tested base distance with one uninterrupted segment in each of the four strokes is 1.20 m under the stated geometry assumptions (capsule links, assumed 0.30 m tool and 25 mm bracket). That case includes every sampled height in all four strokes.
+
+At 1.00 m, 84.9% of sampled targets passed. These checks describe sampled poses and adjacent steps.
 <!-- END ROLLER SUMMARY -->
 
 ![Computed robot poses from the roller check](docs/media/v1_1/roller_check.gif)
 ![Wall samples classified by feasibility outcome](docs/media/v1_1/wall_feasibility.png)
 
+<!-- BEGIN WALL CAPTION -->
+Wall samples at the 1.00 m base distance. The longest runs start at z = 0.74–0.82 m. The low accepted pieces are separated from the upper runs by clearance and joint-limit failures.
+<!-- END WALL CAPTION -->
+
 <!-- BEGIN ROLLER RESULTS -->
 | Measure | Result | Gate |
 | --- | --- | --- |
+| Continuous paintable length | 8.08 m | Sum of the longest sampled run per stroke |
 | Feasible share | 84.9% | All per-sample gates |
 | Worst orientation error at a computed IK pose | 1.78e-15 rad | ≤ 1e-06 rad |
 | Minimum clearance among accepted samples | 0.020 m | ≥ 0.02 m |
@@ -20,18 +29,33 @@
 
 At nominal contact, the shaft capsule alone has 75 mm of wall clearance. An assumed 25 mm square bracket fills the space from the shaft endpoint to the roller axis and is checked against both planes. The separate roller cylinder is checked against the floor and allowed to touch the wall. The accepted targets form 14 separate sampled stroke segments.
 
-### Sensitivity
+### Longest run on each stroke
 
-| Wall distance | Tool length | Shaft setback | Feasible share |
-| --- | --- | --- | --- |
-| 1.00 m | 0.30 m | 0.10 m | 84.9% |
-| 1.00 m | 0.20 m | 0.10 m | 93.4% |
-| 1.00 m | 0.40 m | 0.10 m | 73.2% |
-| 0.80 m | 0.30 m | 0.10 m | 57.0% |
-| 1.20 m | 0.30 m | 0.10 m | 100.0% |
-| 1.00 m | 0.30 m | 0.05 m | 84.9% |
-| 1.00 m | 0.30 m | 0.15 m | 84.9% |
+Continuous paintable length sums the longest accepted run on each stroke. Its endpoints come from the sampled grid.
+
+| Stroke X | Longest sampled Z range | Length |
+| --- | --- | --- |
+| -0.30 m | 0.74–2.80 m | 2.06 m |
+| -0.10 m | 0.82–2.80 m | 1.98 m |
+| 0.10 m | 0.82–2.80 m | 1.98 m |
+| 0.30 m | 0.74–2.80 m | 2.06 m |
+
+### Tool length and shaft setback
+
+| Wall distance | Tool length | Shaft setback | Feasible share | Segments | Continuous paintable length |
+| --- | --- | --- | --- | --- | --- |
+| 1.00 m | 0.30 m | 0.10 m | 84.9% | 14 | 8.08 m |
+| 1.00 m | 0.20 m | 0.10 m | 93.4% | 12 | 8.52 m |
+| 1.00 m | 0.40 m | 0.10 m | 73.2% | 18 | 7.40 m |
+| 1.00 m | 0.30 m | 0.05 m | 84.9% | 14 | 8.08 m |
+| 1.00 m | 0.30 m | 0.15 m | 84.9% | 14 | 8.08 m |
+
+The tested bracket offsets give the same accepted share and continuous paintable length because the binding bracket end stays at the roller axis as the shaft setback changes.
 <!-- END ROLLER RESULTS -->
+
+### Base-distance sweep
+
+![Accepted sampled share and summed longest-run length versus base distance](docs/media/v1_1/base_distance_sweep.png)
 
 [Project site](https://masoudzavi.github.io/robotic-wall-painting-simulator/) · [Numerical report](docs/data/v1_1/roller_check.json) · [Sensitivity CSV](docs/data/v1_1/sensitivity.csv) · [Joint angles](docs/media/v1_1/joint_angles.png) · [Stroke segments](docs/data/v1_1/stroke_segments.csv) · [Continuity breaks](docs/data/v1_1/continuity_breaks.csv)
 

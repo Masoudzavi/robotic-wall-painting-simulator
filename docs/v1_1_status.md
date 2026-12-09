@@ -28,8 +28,8 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 | Geometric consistency | PASS | At nominal contact with the arm omitted, the shaft has positive wall clearance. The roller has a floor gap and no wall-clearance constraint. |
 | Out-of-reach case | PASS | All 544 targets at a wall distance of 4.0 m are infeasible. |
 | Generated results and contribution | PASS | README, site, and status results match the generated report. The contribution section contains only the owner placeholder. |
-| Full tests | PASS | 62 passed locally on Windows Python 3.12. The archived audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
-| CI | PASS | [Python 3.11 and 3.12 on the bracket and continuity changes](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions/runs/48354010119). |
+| Full tests | PASS | 63 passed locally on Windows Python 3.12. All seven earlier cases reproduced exactly. The archived audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
+| CI | Pending | [B2 Actions runs](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions?query=branch%3Av1.1%2Fb2-check-release). |
 
 ## Assumptions and sources
 
@@ -42,20 +42,36 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 ## Soft results
 
 <!-- BEGIN B2 CASES -->
-| Wall distance | Tool length | Shaft setback | Feasible share | Joint limits | Continuity | No IK | Clearance by body |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1.00 m | 0.30 m | 0.10 m | 462/544 | 32 | 6 | 0 | tool_bracket (44) |
-| 1.00 m | 0.20 m | 0.10 m | 508/544 | 8 | 6 | 0 | tool_bracket (22) |
-| 1.00 m | 0.40 m | 0.10 m | 398/544 | 42 | 8 | 0 | A2_to_A3 (38), A4_to_A5 (10), tool_bracket (48) |
-| 0.80 m | 0.30 m | 0.10 m | 310/544 | 92 | 0 | 0 | A2_to_A3 (104), A4_to_A5 (5), A5_to_A6 (2), tool_bracket (31) |
-| 1.20 m | 0.30 m | 0.10 m | 544/544 | 0 | 0 | 0 | None |
-| 1.00 m | 0.30 m | 0.05 m | 462/544 | 32 | 6 | 0 | tool_bracket (20), tool_shaft (24) |
-| 1.00 m | 0.30 m | 0.15 m | 462/544 | 32 | 6 | 0 | tool_bracket (44) |
+| Wall distance | Tool length | Shaft setback | Feasible share | Segments | Continuous paintable length | Joint limits | Continuity | No IK | Clearance by body |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.00 m | 0.30 m | 0.10 m | 462/544 | 14 | 8.08 m | 32 | 6 | 0 | tool_bracket (44) |
+| 1.00 m | 0.20 m | 0.10 m | 508/544 | 12 | 8.52 m | 8 | 6 | 0 | tool_bracket (22) |
+| 1.00 m | 0.40 m | 0.10 m | 398/544 | 18 | 7.40 m | 42 | 8 | 0 | A2_to_A3 (38), A4_to_A5 (10), tool_bracket (48) |
+| 0.80 m | 0.30 m | 0.10 m | 310/544 | 6 | 6.08 m | 92 | 0 | 0 | A2_to_A3 (104), A4_to_A5 (5), A5_to_A6 (2), tool_bracket (31) |
+| 0.85 m | 0.30 m | 0.10 m | 343/544 | 14 | 6.56 m | 76 | 5 | 0 | A2_to_A3 (76), tool_bracket (44) |
+| 0.90 m | 0.30 m | 0.10 m | 385/544 | 11 | 7.20 m | 70 | 4 | 0 | A2_to_A3 (47), tool_bracket (38) |
+| 0.95 m | 0.30 m | 0.10 m | 421/544 | 19 | 7.64 m | 46 | 12 | 0 | A2_to_A3 (13), tool_bracket (52) |
+| 1.05 m | 0.30 m | 0.10 m | 486/544 | 14 | 8.36 m | 12 | 6 | 0 | tool_bracket (40) |
+| 1.10 m | 0.30 m | 0.10 m | 516/544 | 14 | 8.56 m | 0 | 8 | 0 | tool_bracket (20) |
+| 1.15 m | 0.30 m | 0.10 m | 536/544 | 12 | 9.36 m | 0 | 8 | 0 | None |
+| 1.20 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 1.25 m | 0.30 m | 0.10 m | 542/544 | 6 | 9.70 m | 0 | 2 | 0 | None |
+| 1.30 m | 0.30 m | 0.10 m | 542/544 | 6 | 9.40 m | 0 | 2 | 0 | None |
+| 1.35 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.54 m | 0 | 2 | 0 | None |
+| 1.40 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.52 m | 0 | 2 | 0 | None |
+| 1.45 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.56 m | 0 | 2 | 0 | None |
+| 1.50 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.48 m | 0 | 2 | 0 | None |
+| 1.55 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.44 m | 0 | 2 | 0 | None |
+| 1.60 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.52 m | 0 | 2 | 0 | None |
+| 1.00 m | 0.30 m | 0.05 m | 462/544 | 14 | 8.08 m | 32 | 6 | 0 | tool_bracket (20), tool_shaft (24) |
+| 1.00 m | 0.30 m | 0.15 m | 462/544 | 14 | 8.08 m | 32 | 6 | 0 | tool_bracket (44) |
 <!-- END B2 CASES -->
 
 The first B2 run reported 0% feasibility because the shaft capsule reached the roller axis. The axis was 25 mm from the wall at contact and the capsule radius was 50 mm, so the model forced a −25 mm gap and produced 512 clearance rejections. The shaft now ends at a sourced, assumed bracket setback, and the separate roller cylinder contributes to floor clearance while allowing wall contact. The nominal-contact regression checks the shaft with the arm omitted and fails if the old capsule is restored. The report names each body's wall and floor gap and the closest body and plane, so a future clearance artifact can be traced to its geometry.
 
-[Computed poses and case results](data/v1_1/roller_check.json) · [Sensitivity CSV](data/v1_1/sensitivity.csv)
+[Computed poses and case results](data/v1_1/roller_check.json) · [Sensitivity CSV](data/v1_1/sensitivity.csv) · [Base-distance sweep plot](media/v1_1/base_distance_sweep.png)
+
+Each sensitivity row reports continuous paintable length as the sum of the longest accepted run on each stroke. The CSV includes every tested distance and the endpoints in Z of each longest run. Their lengths come from the sampled endpoints. The geometry assumptions and sampled limits also apply to the sweep.
 
 ## Uninterrupted stroke segments and break locations
 

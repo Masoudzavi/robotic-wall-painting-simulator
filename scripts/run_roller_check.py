@@ -7,6 +7,7 @@ import csv
 import json
 from math import fsum
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -41,15 +42,23 @@ def run_cases(config, workers):
         for stroke in samples_by_stroke(variants[0]):
             jobs.append((indices, (variants, stroke, settings["rng_seed"])))
     tasks = [task for _, task in jobs]
+    by_case = [[] for _ in cases]
+    stroke_count = len(samples_by_stroke(settings))
+
+    def collect(strokes):
+        for (indices, _), variants in zip(jobs, strokes, strict=True):
+            for index, stroke in zip(indices, variants, strict=True):
+                by_case[index].append(stroke)
+                if len(by_case[index]) == stroke_count:
+                    wall, tool, setback = cases[index]
+                    print(f"Completed wall {wall:.2f} m, tool {tool:.2f} m, setback {setback:.2f} m",
+                          file=sys.stderr, flush=True)
+
     if workers == 1:
-        strokes = list(map(check_stroke_variants, tasks))
+        collect(map(check_stroke_variants, tasks))
     else:
         with ProcessPoolExecutor(max_workers=workers) as pool:
-            strokes = list(pool.map(check_stroke_variants, tasks))
-    by_case = [[] for _ in cases]
-    for (indices, _), variants in zip(jobs, strokes, strict=True):
-        for index, stroke in zip(indices, variants, strict=True):
-            by_case[index].append(stroke)
+            collect(pool.map(check_stroke_variants, tasks))
     reports = [
         summarize(*case, group_strokes)
         for case, group_strokes in zip(cases, by_case, strict=True)
@@ -115,6 +124,22 @@ def write_continuity_csvs(report):
                                      *(f"{value:.6f}" for value in item["contact_m"])])
 
 
+def longest_run(stroke):
+    """Report one sampled continuous run, choosing the lower Z range on ties."""
+    def key(segment):
+        endpoints = segment["start_contact_m"][2], segment["end_contact_m"][2]
+        return segment["sample_count"], -min(endpoints)
+
+    run = max(stroke["segments"], key=key, default=None)
+    bounds = None if run is None else sorted((run["start_contact_m"][2], run["end_contact_m"][2]))
+    return {
+        "x_m": stroke["x_m"],
+        "segment_count": len(stroke["segments"]),
+        "length_m": 0.0 if run is None else run["length_m"],
+        "z_range_m": bounds,
+    }
+
+
 def summarize(wall_y, tool_length, bracket_offset, strokes):
     rows = [row for stroke in strokes for row in stroke["rows"]]
     counts = Counter(row["reason"] for row in rows)
@@ -128,6 +153,7 @@ def summarize(wall_y, tool_length, bracket_offset, strokes):
     )
     lower, upper = np.rad2deg(load_kuka().position_limits_rad).T
     segment_lengths = [segment["length_m"] for stroke in strokes for segment in stroke["segments"]]
+    longest_by_stroke = [longest_run(stroke) for stroke in strokes]
     accepted_joint_margins = [
         float(np.min(np.minimum(pose["joints_kuka_deg"] - lower, upper - pose["joints_kuka_deg"])))
         for pose in accepted
@@ -144,6 +170,8 @@ def summarize(wall_y, tool_length, bracket_offset, strokes):
         "uninterrupted_segment_count": len(segment_lengths),
         "segment_lengths_m": segment_lengths,
         "total_sampled_segment_length_m": fsum(segment_lengths),
+        "longest_segments_by_stroke": longest_by_stroke,
+        "continuous_paintable_length_m": fsum(run["length_m"] for run in longest_by_stroke),
         "minimum_accepted_joint_limit_margin_deg": min(accepted_joint_margins, default=None),
         "clearance_failures_by_body": dict(sorted(limiting_bodies.items())),
         "seed_solves": sum(row["seed_solves"] for row in rows),
@@ -175,6 +203,7 @@ def main():
     if args.from_report:
         for case in (report["default"], *report["sensitivity"]):
             case["total_sampled_segment_length_m"] = fsum(case["segment_lengths_m"])
+            case["continuous_paintable_length_m"] = fsum(run["length_m"] for run in case["longest_segments_by_stroke"])
     report["reviewed_continuity"] = archived
     media_dir = Path("docs/media/v1_1")
     media_dir.mkdir(parents=True, exist_ok=True)
@@ -183,10 +212,16 @@ def main():
     with (DATA_DIR / "sensitivity.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         fields = ["wall_distance_m", "tool_length_m", "tool_bracket_offset_m", "feasible_samples",
-                  "sample_count", "feasible_share", "uninterrupted_segment_count", "total_sampled_segment_length_m"]
-        writer.writerow(fields)
+                  "sample_count", "feasible_share", "uninterrupted_segment_count",
+                  "total_sampled_segment_length_m", "continuous_paintable_length_m"]
+        stroke_count = len(report["default"]["longest_segments_by_stroke"])
+        per_stroke = ("x_m", "longest_length_m", "z_low_m", "z_high_m")
+        writer.writerow([*fields, *(f"stroke_{index}_{field}" for index in range(1, stroke_count + 1)
+                                    for field in per_stroke)])
         for case in report["sensitivity"]:
-            writer.writerow([case[key] for key in fields])
+            values = [value for run in case["longest_segments_by_stroke"]
+                      for value in (run["x_m"], run["length_m"], *(run["z_range_m"] or (None, None)))]
+            writer.writerow([*(case[key] for key in fields), *values])
     from wall_painting.check.release_assets import render_figures, update_release_pages
     render_figures(report, media_dir)
     update_release_pages(report)

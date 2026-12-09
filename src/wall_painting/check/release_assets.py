@@ -1,6 +1,7 @@
 """Generate and validate the B2 figures and public results from the report."""
 
 from html import escape
+from itertools import groupby
 import json
 from math import fsum
 from pathlib import Path
@@ -27,20 +28,116 @@ LABELS = {
 }
 ROLLER_MARKERS = ("<!-- BEGIN ROLLER RESULTS -->", "<!-- END ROLLER RESULTS -->")
 SUMMARY_MARKERS = ("<!-- BEGIN ROLLER SUMMARY -->", "<!-- END ROLLER SUMMARY -->")
+WALL_CAPTION_MARKERS = ("<!-- BEGIN WALL CAPTION -->", "<!-- END WALL CAPTION -->")
 BASELINE_MARKERS = ("<!-- BEGIN V1 CAPTION -->", "<!-- END V1 CAPTION -->")
 STATUS_GATE_MARKERS = ("<!-- BEGIN B2 GATES -->", "<!-- END B2 GATES -->")
 STATUS_SENSITIVITY_MARKERS = ("<!-- BEGIN B2 CASES -->", "<!-- END B2 CASES -->")
 STATUS_CONTINUITY_MARKERS = ("<!-- BEGIN B2 CONTINUITY -->", "<!-- END B2 CONTINUITY -->")
-SENSITIVITY_HEADERS = ("Wall distance", "Tool length", "Shaft setback", "Feasible share")
+SENSITIVITY_HEADERS = ("Wall distance", "Tool length", "Shaft setback", "Feasible share",
+                       "Segments", "Continuous paintable length")
+
+
+def base_distance_cases(report):
+    """Select the cases varying only the base-to-wall distance."""
+    default = report["default"]
+    return sorted(
+        (case for case in report["sensitivity"]
+         if case["tool_length_m"] == default["tool_length_m"]
+         and case["tool_bracket_offset_m"] == default["tool_bracket_offset_m"]),
+        key=lambda case: case["wall_distance_m"],
+    )
+
+
+def first_single_segment_case(report):
+    for case in base_distance_cases(report):
+        if all(run["segment_count"] == 1 for run in case["longest_segments_by_stroke"]):
+            return case
+    return None
+
+
+def _blocked_band(stroke):
+    """Find the largest consecutive band blocked by joint limits or clearance."""
+    ordered = sorted(stroke["rows"], key=lambda row: row["contact_m"][2])
+    blocked = lambda row: row["reason"] in ("joint_limit", "clearance")
+    bands = [list(group) for rejected, group in groupby(ordered, key=blocked) if rejected]
+    if not bands:
+        return None
+    band = max(bands, key=len)
+    return band[0]["contact_m"][2], band[-1]["contact_m"][2]
+
+
+def _range_text(bounds):
+    return "None" if bounds is None else f"{bounds[0]:.2f}–{bounds[1]:.2f} m"
 
 
 def result_sentence(report):
+    result, config = report["default"], report["config"]
+    lengths = result["longest_segments_by_stroke"]
+    ranges = [run["z_range_m"] for run in lengths]
+    if all(ranges):
+        lo, hi = max(bounds[0] for bounds in ranges), min(bounds[1] for bounds in ranges)
+        common = (
+            f"all four strokes share an uninterrupted sampled run from z = {lo:.2f} to {hi:.2f} m. "
+            if lo <= hi else "the longest sampled runs have no common height interval. "
+        )
+    else:
+        common = "at least one stroke has no accepted sampled run. "
+    intro = f"At the 2024 base distance of {result['wall_distance_m']:.2f} m, " + common
+    bands = [_blocked_band(stroke) for stroke in result["strokes"]]
+    if len(bands) == 4 and all(bands) and bands[0] == bands[-1] and bands[1] == bands[2]:
+        intro += (
+            f"Bracket clearance and joint limits block z = {_range_text(bands[1])} on the inner strokes "
+            f"and {_range_text(bands[0])} on the outer strokes. "
+            "Below these bands, accepted targets form short, disconnected sampled runs."
+        )
+    else:
+        detail = ", ".join(f"stroke {i}: {_range_text(bounds)}" for i, bounds in enumerate(bands, 1))
+        intro += f"The blocked height bands from clearance and joint limits are {detail}."
+
+    caveat = (f"under the stated geometry assumptions (capsule links, assumed {result['tool_length_m']:.2f} m "
+              f"tool and {config['tool_bracket_cross_section_m']['value'] * 1000:g} mm bracket)")
+    first = first_single_segment_case(report)
+    if first is None:
+        sweep = f"None of the tested base distances gives one segment per stroke {caveat}."
+    else:
+        sweep = (
+            f"The smallest tested base distance with one uninterrupted segment in each of the four strokes "
+            f"is {first['wall_distance_m']:.2f} m {caveat}."
+        )
+        if first["feasible_samples"] == first["sample_count"]:
+            sweep += " That case includes every sampled height in all four strokes."
+        else:
+            full = next((case for case in base_distance_cases(report)
+                         if case["uninterrupted_segment_count"] == len(ranges)
+                         and case["feasible_samples"] == case["sample_count"]), None)
+            if full is not None:
+                sweep += f"The first tested distance covering every sampled height is {full['wall_distance_m']:.2f} m."
+            else:
+                sweep += " Every tested distance leaves some sampled heights excluded."
+    secondary = (
+        f"At {result['wall_distance_m']:.2f} m, {result['feasible_share']:.1%} of sampled targets passed. "
+        "These checks describe sampled poses and adjacent steps."
+    )
+    return "\n\n".join((intro, sweep, secondary))
+
+
+def render_summary(report, *, html=False):
+    summary = result_sentence(report)
+    if not html:
+        return summary
+    intro, sweep, secondary = summary.split("\n\n")
+    return f'<p class="result">{escape(intro)}</p>\n<p>{escape(sweep)}</p>\n<p>{escape(secondary)}</p>'
+
+
+def wall_caption(report):
     result = report["default"]
+    starts = [run["z_range_m"][0] for run in result["longest_segments_by_stroke"] if run["z_range_m"]]
+    if not starts:
+        return "Wall samples classified by their limiting gate. The default case has no accepted run."
     return (
-        f"{result['feasible_samples']} of {result['sample_count']} sampled roller contact targets "
-        f"({result['feasible_share']:.1%}) passed the orientation, joint-limit, clearance and continuity "
-        f"checks with the assumed {result['tool_length_m']:.2f} m tool. "
-        "This percentage counts sampled targets and does not measure continuous painting coverage."
+        f"Wall samples at the {result['wall_distance_m']:.2f} m base distance. "
+        f"The longest runs start at z = {min(starts):.2f}–{max(starts):.2f} m. "
+        "The low accepted pieces are separated from the upper runs by clearance and joint-limit failures."
     )
 
 
@@ -63,6 +160,7 @@ def result_rows(report):
     clearance = config["clearance_margin_m"]["value"]
     step = config["maximum_joint_step_deg"]["value"]
     return [
+        ("Continuous paintable length", f"{result['continuous_paintable_length_m']:.2f} m", "Sum of the longest sampled run per stroke"),
         ("Feasible share", f"{result['feasible_share']:.1%}", "All per-sample gates"),
         ("Worst orientation error at a computed IK pose",
          _value(result["worst_orientation_error_rad"], ".2e", " rad"), f"≤ {orientation:g} rad"),
@@ -87,6 +185,19 @@ def _result_note(report):
         "is checked against the floor and allowed to touch the wall. "
         f"The accepted targets form {result['uninterrupted_segment_count']} separate sampled stroke segments."
     )
+
+
+
+def _offset_note(report):
+    default = report["default"]
+    cases = [case for case in report["sensitivity"]
+             if case["wall_distance_m"] == default["wall_distance_m"]
+             and case["tool_length_m"] == default["tool_length_m"]]
+    metrics = {(case["feasible_samples"], case["continuous_paintable_length_m"]) for case in cases}
+    if len(cases) > 1 and len(metrics) == 1:
+        return ("The tested bracket offsets give the same accepted share and continuous paintable length "
+                "because the binding bracket end stays at the roller axis as the shaft setback changes.")
+    return "Changing the shaft setback keeps the bracket's roller-axis endpoint fixed."
 
 
 def _case_dimensions(case):
@@ -144,6 +255,7 @@ def render_status_sensitivity(report):
         bodies = ", ".join(f"{name} ({count})" for name, count in case["clearance_failures_by_body"].items())
         rows.append((*_case_dimensions(case),
                      f"{case['feasible_samples']}/{case['sample_count']}",
+                     str(case["uninterrupted_segment_count"]), f"{case['continuous_paintable_length_m']:.2f} m",
                      str(reasons.get("joint_limit", 0)), str(reasons.get("continuity", 0)),
                      str(reasons.get("no_ik_solution", 0)), bodies or "None"))
     return _markdown_table((*SENSITIVITY_HEADERS, "Joint limits", "Continuity", "No IK", "Clearance by body"), rows)
@@ -178,19 +290,38 @@ def render_status_continuity(report):
 def render_results(report, *, html=False):
     note = _result_note(report)
     metrics = result_rows(report)
+    default = report["default"]
     sensitivity = [
-        (*_case_dimensions(case), f"{case['feasible_share']:.1%}")
-        for case in report["sensitivity"]
+        (*_case_dimensions(case), f"{case['feasible_share']:.1%}", str(case["uninterrupted_segment_count"]),
+         f"{case['continuous_paintable_length_m']:.2f} m")
+        for case in report["sensitivity"] if case["wall_distance_m"] == default["wall_distance_m"]
     ]
+    runs = [
+        (f"{run['x_m']:.2f} m", _range_text(run["z_range_m"]), f"{run['length_m']:.2f} m")
+        for run in default["longest_segments_by_stroke"]
+    ]
+    run_headings = ("Stroke X", "Longest sampled Z range", "Length")
+    offset_note = _offset_note(report)
+    definition = ("Continuous paintable length sums the longest accepted run on each stroke. "
+                  "Its endpoints come from the sampled grid.")
     if html:
         return ("<div class='table-wrap'>" + _html_table(("Measure", "Result", "Gate"), metrics) + "</div>\n"
-                f"<p>{escape(note)}</p>\n<h3>Sensitivity</h3>\n"
-                "<div class='table-wrap'>" + _html_table(SENSITIVITY_HEADERS, sensitivity) + "</div>")
-    return ("\n\n".join((
+                f"<p>{escape(note)}</p>\n<h3>Longest run on each stroke</h3>\n"
+                f"<p>{escape(definition)}</p>\n"
+                "<div class='table-wrap'>" + _html_table(run_headings, runs) + "</div>\n"
+                "<h3>Tool length and shaft setback</h3>\n"
+                "<div class='table-wrap'>" + _html_table(SENSITIVITY_HEADERS, sensitivity) + "</div>\n"
+                f"<p>{escape(offset_note)}</p>")
+    return "\n\n".join((
         _markdown_table(("Measure", "Result", "Gate"), metrics),
         note,
-        "### Sensitivity\n\n" + _markdown_table(SENSITIVITY_HEADERS, sensitivity),
-    )))
+        "### Longest run on each stroke",
+        definition,
+        _markdown_table(run_headings, runs),
+        "### Tool length and shaft setback",
+        _markdown_table(SENSITIVITY_HEADERS, sensitivity),
+        offset_note,
+    ))
 
 
 def _html_table(headers, rows):
@@ -218,11 +349,12 @@ def _replace_block(path, markers, rendered):
 
 def update_release_pages(report):
     readme = Path("README.md")
-    sentence = result_sentence(report)
-    _replace_block(readme, SUMMARY_MARKERS, sentence)
+    _replace_block(readme, SUMMARY_MARKERS, render_summary(report))
+    _replace_block(readme, WALL_CAPTION_MARKERS, wall_caption(report))
     _replace_block(readme, ROLLER_MARKERS, render_results(report))
     page = Path("docs/index.html")
-    _replace_block(page, SUMMARY_MARKERS, f'<p class="result">{escape(sentence)}</p>')
+    _replace_block(page, SUMMARY_MARKERS, render_summary(report, html=True))
+    _replace_block(page, WALL_CAPTION_MARKERS, escape(wall_caption(report)))
     _replace_block(page, ROLLER_MARKERS, render_results(report, html=True))
     baseline = json.loads(Path("docs/data/baseline_v1.json").read_text(encoding="utf-8"))
     caption = baseline_caption(baseline)
@@ -346,7 +478,32 @@ def _animate(report, out):
     frames[0].save(out / "roller_check.gif", save_all=True, append_images=frames[1:], duration=durations, loop=0)
 
 
+def _plot_base_distance(report, out):
+    cases = base_distance_cases(report)
+    distances = [case["wall_distance_m"] for case in cases]
+    share = [100 * case["feasible_share"] for case in cases]
+    lengths = [case["continuous_paintable_length_m"] for case in cases]
+    default = report["default"]["wall_distance_m"]
+    fig, axes = plt.subplots(2, 1, figsize=(6.2, 4.3), sharex=True, constrained_layout=True)
+    for axis, values, label, color in zip(
+        axes, (share, lengths), ("Accepted targets (%)", "Longest-run total (m)"), ("#267358", "#31587d"), strict=True
+    ):
+        axis.plot(distances, values, "o-", color=color, linewidth=1.5, markersize=3.5)
+        axis.axvline(default, color="#8b6d59", linestyle="--", linewidth=1, label="2024 distance")
+        axis.set_ylabel(label)
+        axis.grid(alpha=.22)
+    axes[0].set_ylim(0, 105)
+    axes[0].legend(loc="lower right", fontsize=8)
+    axes[1].set_ylim(bottom=0)
+    axes[1].set_xlabel("Base-to-wall distance (m)")
+    axes[1].set_xticks(distances[::4])
+    fig.suptitle("Base-distance sweep with the default tool")
+    fig.savefig(out / "base_distance_sweep.png", dpi=155)
+    plt.close(fig)
+
+
 def render_figures(report, out):
     _plot_wall(report, out)
+    _plot_base_distance(report, out)
     _plot_joints(report, out)
     _animate(report, out)

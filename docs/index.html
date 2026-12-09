@@ -23,7 +23,9 @@
     <section class="intro">
       <h1>KUKA KR 20 R3100 wall painting: a 2024 coursework model, audited and corrected</h1>
       <!-- BEGIN ROLLER SUMMARY -->
-<p class="result">462 of 544 sampled roller contact targets (84.9%) passed the orientation, joint-limit, clearance and continuity checks with the assumed 0.30 m tool. This percentage counts sampled targets and does not measure continuous painting coverage.</p>
+<p class="result">At the 2024 base distance of 1.00 m, all four strokes share an uninterrupted sampled run from z = 0.82 to 2.80 m. Bracket clearance and joint limits block z = 0.36–0.80 m on the inner strokes and 0.44–0.72 m on the outer strokes. Below these bands, accepted targets form short, disconnected sampled runs.</p>
+<p>The smallest tested base distance with one uninterrupted segment in each of the four strokes is 1.20 m under the stated geometry assumptions (capsule links, assumed 0.30 m tool and 25 mm bracket). That case includes every sampled height in all four strokes.</p>
+<p>At 1.00 m, 84.9% of sampled targets passed. These checks describe sampled poses and adjacent steps.</p>
 <!-- END ROLLER SUMMARY -->
       <p class="scope">Clearance is checked at sampled poses against wall and floor planes using simplified arm and shaft capsules, a bracket box, and a roller cylinder. Swept motion, self-collision, complete KUKA link meshes, dynamics, and physical roller contact force are outside the study.</p>
     </section>
@@ -31,12 +33,17 @@
       <figure><img src="media/v1_1/roller_check.gif" alt="Computed robot poses with links coloured according to clearance">
         <figcaption>Individual sampled poses. Pauses mark cuts between separate stroke segments.</figcaption></figure>
       <figure><img src="media/v1_1/wall_feasibility.png" alt="Wall samples coloured by feasibility outcome">
-        <figcaption>Feasibility across the wall sample grid.</figcaption></figure>
+        <figcaption>
+          <!-- BEGIN WALL CAPTION -->
+Wall samples at the 1.00 m base distance. The longest runs start at z = 0.74–0.82 m. The low accepted pieces are separated from the upper runs by clearance and joint-limit failures.
+<!-- END WALL CAPTION -->
+        </figcaption></figure>
     </div>
     <section id="results">
       <h2>Feasibility results</h2>
       <!-- BEGIN ROLLER RESULTS -->
 <div class='table-wrap'><table><thead><tr><th scope='col'>Measure</th><th scope='col'>Result</th><th scope='col'>Gate</th></tr></thead><tbody>
+<tr><td>Continuous paintable length</td><td>8.08 m</td><td>Sum of the longest sampled run per stroke</td></tr>
 <tr><td>Feasible share</td><td>84.9%</td><td>All per-sample gates</td></tr>
 <tr><td>Worst orientation error at a computed IK pose</td><td>1.78e-15 rad</td><td>≤ 1e-06 rad</td></tr>
 <tr><td>Minimum clearance among accepted samples</td><td>0.020 m</td><td>≥ 0.02 m</td></tr>
@@ -46,17 +53,28 @@
 <tr><td>Minimum |A5|</td><td>23.43°</td><td>Reported as a diagnostic</td></tr>
 </tbody></table></div>
 <p>At nominal contact, the shaft capsule alone has 75 mm of wall clearance. An assumed 25 mm square bracket fills the space from the shaft endpoint to the roller axis and is checked against both planes. The separate roller cylinder is checked against the floor and allowed to touch the wall. The accepted targets form 14 separate sampled stroke segments.</p>
-<h3>Sensitivity</h3>
-<div class='table-wrap'><table><thead><tr><th scope='col'>Wall distance</th><th scope='col'>Tool length</th><th scope='col'>Shaft setback</th><th scope='col'>Feasible share</th></tr></thead><tbody>
-<tr><td>1.00 m</td><td>0.30 m</td><td>0.10 m</td><td>84.9%</td></tr>
-<tr><td>1.00 m</td><td>0.20 m</td><td>0.10 m</td><td>93.4%</td></tr>
-<tr><td>1.00 m</td><td>0.40 m</td><td>0.10 m</td><td>73.2%</td></tr>
-<tr><td>0.80 m</td><td>0.30 m</td><td>0.10 m</td><td>57.0%</td></tr>
-<tr><td>1.20 m</td><td>0.30 m</td><td>0.10 m</td><td>100.0%</td></tr>
-<tr><td>1.00 m</td><td>0.30 m</td><td>0.05 m</td><td>84.9%</td></tr>
-<tr><td>1.00 m</td><td>0.30 m</td><td>0.15 m</td><td>84.9%</td></tr>
+<h3>Longest run on each stroke</h3>
+<p>Continuous paintable length sums the longest accepted run on each stroke. Its endpoints come from the sampled grid.</p>
+<div class='table-wrap'><table><thead><tr><th scope='col'>Stroke X</th><th scope='col'>Longest sampled Z range</th><th scope='col'>Length</th></tr></thead><tbody>
+<tr><td>-0.30 m</td><td>0.74–2.80 m</td><td>2.06 m</td></tr>
+<tr><td>-0.10 m</td><td>0.82–2.80 m</td><td>1.98 m</td></tr>
+<tr><td>0.10 m</td><td>0.82–2.80 m</td><td>1.98 m</td></tr>
+<tr><td>0.30 m</td><td>0.74–2.80 m</td><td>2.06 m</td></tr>
 </tbody></table></div>
+<h3>Tool length and shaft setback</h3>
+<div class='table-wrap'><table><thead><tr><th scope='col'>Wall distance</th><th scope='col'>Tool length</th><th scope='col'>Shaft setback</th><th scope='col'>Feasible share</th><th scope='col'>Segments</th><th scope='col'>Continuous paintable length</th></tr></thead><tbody>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.10 m</td><td>84.9%</td><td>14</td><td>8.08 m</td></tr>
+<tr><td>1.00 m</td><td>0.20 m</td><td>0.10 m</td><td>93.4%</td><td>12</td><td>8.52 m</td></tr>
+<tr><td>1.00 m</td><td>0.40 m</td><td>0.10 m</td><td>73.2%</td><td>18</td><td>7.40 m</td></tr>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.05 m</td><td>84.9%</td><td>14</td><td>8.08 m</td></tr>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.15 m</td><td>84.9%</td><td>14</td><td>8.08 m</td></tr>
+</tbody></table></div>
+<p>The tested bracket offsets give the same accepted share and continuous paintable length because the binding bracket end stays at the roller axis as the shaft setback changes.</p>
 <!-- END ROLLER RESULTS -->
+      <figure class="archive">
+        <img src="media/v1_1/base_distance_sweep.png" alt="Accepted sampled share and summed longest-run length versus base distance" loading="lazy">
+        <figcaption>Base-distance sweep with the default tool. The length sums one longest sampled run per stroke.</figcaption>
+      </figure>
       <ul class="downloads">
         <li><a href="data/v1_1/roller_check.json" download>Numerical report</a></li>
         <li><a href="data/v1_1/sensitivity.csv" download>Sensitivity data</a></li>

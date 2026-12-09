@@ -15,12 +15,16 @@ from wall_painting.check.release_assets import (
     STATUS_CONTINUITY_MARKERS,
     STATUS_SENSITIVITY_MARKERS,
     SUMMARY_MARKERS,
+    WALL_CAPTION_MARKERS,
+    base_distance_cases,
     baseline_caption,
     render_results,
     render_status_gates,
     render_status_continuity,
     render_status_sensitivity,
-    result_sentence,
+    first_single_segment_case,
+    render_summary,
+    wall_caption,
 )
 from wall_painting.check.roller_task import (
     Candidate,
@@ -166,10 +170,22 @@ def test_report_accounts_for_all_samples_and_validates_released_pose_errors():
             assert case["largest_joint_step_deg"] <= cfg["maximum_joint_step_deg"]["value"]
     lower, upper = np.rad2deg(load_kuka().position_limits_rad).T
     joint_margin = cfg["joint_margin_deg"]["value"]
-    assert len(report["sensitivity"]) == 7
+    assert len(report["sensitivity"]) == 21
     for case in report["sensitivity"]:
         assert case["uninterrupted_segment_count"] == len(case["segment_lengths_m"])
         assert case["total_sampled_segment_length_m"] == fsum(case["segment_lengths_m"])
+        longest = case["longest_segments_by_stroke"]
+        assert len(longest) == 4
+        assert sum(run["segment_count"] for run in longest) == case["uninterrupted_segment_count"]
+        assert fsum(run["length_m"] for run in longest) == case["continuous_paintable_length_m"]
+        for run in longest:
+            if run["z_range_m"] is None:
+                assert run["segment_count"] == 0
+                assert run["length_m"] == 0
+            else:
+                z_low, z_high = run["z_range_m"]
+                assert run["segment_count"] > 0
+                np.testing.assert_allclose(run["length_m"], z_high - z_low, atol=1e-12, rtol=0)
         if case["feasible_samples"]:
             assert case["minimum_accepted_joint_limit_margin_deg"] >= joint_margin - 1e-10
     for stroke in report["default"]["strokes"]:
@@ -218,6 +234,34 @@ def test_reviewed_break_archive_and_downloads_match_report():
     np.testing.assert_allclose(lengths, report["default"]["segment_lengths_m"], atol=1e-9)
 
 
+def test_sweep_distances_longest_runs_and_csv_match_report():
+    data = ROOT / "docs/data/v1_1"
+    report = json.loads((data / "roller_check.json").read_text(encoding="utf-8"))
+    sweep = base_distance_cases(report)
+    assert [case["wall_distance_m"] for case in sweep] == [i / 100 for i in range(80, 161, 5)]
+    qualifying = [case for case in sweep
+                  if all(run["segment_count"] == 1 for run in case["longest_segments_by_stroke"])]
+    assert first_single_segment_case(report) == min(
+        qualifying, key=lambda case: case["wall_distance_m"], default=None
+    )
+    default = report["default"]
+    for stroke, longest in zip(default["strokes"], default["longest_segments_by_stroke"], strict=True):
+        np.testing.assert_allclose(longest["length_m"], max(segment["length_m"] for segment in stroke["segments"]),
+                                   atol=1e-12, rtol=0)
+    with (data / "sensitivity.csv").open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == len(report["sensitivity"])
+    for row, case in zip(rows, report["sensitivity"], strict=True):
+        for field in ("wall_distance_m", "feasible_share", "continuous_paintable_length_m"):
+            assert float(row[field]) == case[field]
+        assert int(row["uninterrupted_segment_count"]) == case["uninterrupted_segment_count"]
+        for index, run in enumerate(case["longest_segments_by_stroke"], start=1):
+            assert float(row[f"stroke_{index}_x_m"]) == run["x_m"]
+            assert float(row[f"stroke_{index}_longest_length_m"]) == run["length_m"]
+            z_low, z_high = (row[f"stroke_{index}_z_low_m"], row[f"stroke_{index}_z_high_m"])
+            assert (None if not z_low and not z_high else [float(z_low), float(z_high)]) == run["z_range_m"]
+
+
 def _block(text, markers):
     start, end = markers
     return text.split(start, 1)[1].split(end, 1)[0].strip()
@@ -236,9 +280,13 @@ def test_public_result_claims_match_generated_reports_and_contribution_is_empty(
         for limitation in ("Swept motion", "self-collision", "complete KUKA link meshes",
                            "dynamics", "physical roller contact force"):
             assert limitation in document
-    assert _block(readme, SUMMARY_MARKERS) == result_sentence(report)
+    summary = render_summary(report)
+    assert _block(readme, SUMMARY_MARKERS) == summary
+    assert "%" not in summary.split("\n\n")[0]
+    assert _block(readme, WALL_CAPTION_MARKERS) == wall_caption(report)
+    assert _block(page, WALL_CAPTION_MARKERS) == html.escape(wall_caption(report))
     assert _block(readme, ROLLER_MARKERS) == render_results(report)
-    assert _block(page, SUMMARY_MARKERS) == f'<p class="result">{html.escape(result_sentence(report))}</p>'
+    assert _block(page, SUMMARY_MARKERS) == render_summary(report, html=True)
     assert _block(page, ROLLER_MARKERS) == render_results(report, html=True)
     assert _block(page, BASELINE_MARKERS) == html.escape(baseline_caption(archived))
     contribution = readme.split("## My contribution", 1)[1].split("\n## ", 1)[0]
