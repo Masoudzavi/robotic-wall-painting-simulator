@@ -23,7 +23,7 @@
     <section class="intro">
       <h1>KUKA KR 20 R3100 wall painting: a 2024 coursework model, audited and corrected</h1>
       <!-- BEGIN ROLLER SUMMARY -->
-<p class="result">0 of 544 sampled roller contact targets (0.0%) passed the orientation, joint-limit, clearance and continuity checks with the assumed 0.30 m tool.</p>
+<p class="result">502 of 544 sampled roller contact targets (92.3%) passed the orientation, joint-limit, clearance and continuity checks with the assumed 0.30 m tool.</p>
 <!-- END ROLLER SUMMARY -->
       <p class="scope">Sampled software study with assumed tool geometry and coarse capsule clearances. Hardware and dynamics were outside the study.</p>
     </section>
@@ -37,21 +37,23 @@
       <h2>Feasibility results</h2>
       <!-- BEGIN ROLLER RESULTS -->
 <div class='table-wrap'><table><thead><tr><th scope='col'>Measure</th><th scope='col'>Result</th><th scope='col'>Gate</th></tr></thead><tbody>
-<tr><td>Feasible share</td><td>0.0%</td><td>All per-sample gates</td></tr>
-<tr><td>Worst orientation error at a computed IK pose</td><td>1.57e-15 rad</td><td>≤ 1e-06 rad</td></tr>
-<tr><td>Minimum clearance among accepted samples</td><td>Unavailable</td><td>≥ 0.02 m</td></tr>
-<tr><td>Largest accepted joint step</td><td>Unavailable</td><td>≤ 5°</td></tr>
-<tr><td>Branch changes</td><td>Unavailable</td><td>Subject to the joint-step gate</td></tr>
-<tr><td>Minimum |A5|</td><td>Unavailable</td><td>Reported as a diagnostic</td></tr>
+<tr><td>Feasible share</td><td>92.3%</td><td>All per-sample gates</td></tr>
+<tr><td>Worst orientation error at a computed IK pose</td><td>1.68e-15 rad</td><td>≤ 1e-06 rad</td></tr>
+<tr><td>Minimum clearance among accepted samples</td><td>0.020 m</td><td>≥ 0.02 m</td></tr>
+<tr><td>Largest accepted joint step</td><td>3.01°</td><td>≤ 5°</td></tr>
+<tr><td>Branch changes</td><td>0</td><td>Subject to the joint-step gate</td></tr>
+<tr><td>Minimum |A5|</td><td>28.01°</td><td>Reported as a diagnostic</td></tr>
 </tbody></table></div>
-<p>The assumed roller axis is 25 mm from the wall. The 50 mm tool capsule extends to that axis, so its signed wall gap is at most -25 mm. The best gap among rejected poses was -25.0 mm. No sample qualified for an accepted trajectory.</p>
+<p>At nominal contact, the shaft capsule alone has 75 mm of wall clearance. The shaft stops 100 mm short of the roller axis. The separate roller cylinder is checked against the floor and allowed to touch the wall. 0 default targets failed clearance; the JSON report identifies the limiting bodies.</p>
 <h3>Sensitivity</h3>
-<div class='table-wrap'><table><thead><tr><th scope='col'>Wall distance</th><th scope='col'>Tool length</th><th scope='col'>Feasible share</th></tr></thead><tbody>
-<tr><td>1.00 m</td><td>0.30 m</td><td>0.0%</td></tr>
-<tr><td>1.00 m</td><td>0.20 m</td><td>0.0%</td></tr>
-<tr><td>1.00 m</td><td>0.40 m</td><td>0.0%</td></tr>
-<tr><td>0.80 m</td><td>0.30 m</td><td>0.0%</td></tr>
-<tr><td>1.20 m</td><td>0.30 m</td><td>0.0%</td></tr>
+<div class='table-wrap'><table><thead><tr><th scope='col'>Wall distance</th><th scope='col'>Tool length</th><th scope='col'>Shaft setback</th><th scope='col'>Feasible share</th></tr></thead><tbody>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.10 m</td><td>92.3%</td></tr>
+<tr><td>1.00 m</td><td>0.20 m</td><td>0.10 m</td><td>98.2%</td></tr>
+<tr><td>1.00 m</td><td>0.40 m</td><td>0.10 m</td><td>81.6%</td></tr>
+<tr><td>0.80 m</td><td>0.30 m</td><td>0.10 m</td><td>62.7%</td></tr>
+<tr><td>1.20 m</td><td>0.30 m</td><td>0.10 m</td><td>100.0%</td></tr>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.05 m</td><td>87.9%</td></tr>
+<tr><td>1.00 m</td><td>0.30 m</td><td>0.15 m</td><td>92.3%</td></tr>
 </tbody></table></div>
 <!-- END ROLLER RESULTS -->
       <ul class="downloads">

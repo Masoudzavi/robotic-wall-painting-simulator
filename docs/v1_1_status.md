@@ -14,34 +14,45 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 
 ## B2 roller check and release
 
-| Gate | Result | Measured evidence |
+<!-- BEGIN B2 GATES -->
+| Numerical gate | Result | Measured evidence |
 | --- | --- | --- |
-| Full-pose IK | PASS | All reported IK poses satisfy the 10⁻⁶ m and 10⁻⁶ rad numerical gates. Rejected clearance poses still satisfy these pose tolerances. |
-| Clearance and continuity | PASS | All 544 default targets were classified. 512 failed the 20 mm clearance gate and 32 had no solution within the joint margin. There were no valid neighbouring samples to connect. |
+| Full-pose IK | PASS | Worst position error 2.11e-15 m and orientation error 1.68e-15 rad. |
+| Clearance and continuity | PASS | 502/544 feasible. 32 joint-limit, 0 clearance, 10 continuity and 0 no-IK failures. Minimum accepted clearance 0.020 m. Largest accepted joint step 3.01°. |
+| Per-body reporting | PASS | Clearance failures in every case are accounted for by the closest body on the best rejected pose. |
+<!-- END B2 GATES -->
+
+| Verification | Result | Evidence |
+| --- | --- | --- |
+| Geometric consistency | PASS | At nominal contact with the arm omitted, the shaft has positive wall clearance. The roller has a floor gap and no wall-clearance constraint. |
 | Out-of-reach case | PASS | All 544 targets at a wall distance of 4.0 m are infeasible. |
-| Generated results and contribution | PASS | README and site results match the generated report. The contribution section contains only the owner placeholder. |
-| Full tests | PASS | 58 tests passed locally on Windows Python 3.12. |
-| CI | PASS | [Python 3.11 and 3.12 CI on the B2 implementation](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions/runs/48296294444). |
+| Generated results and contribution | PASS | README, site, and status results match the generated report. The contribution section contains only the owner placeholder. |
+| Full tests | PASS | 59 tests passed locally on Windows Python 3.12. The v1 audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
+| CI | Pending | [B2 Actions runs](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions?query=branch%3Av1.1%2Fb2-check-release). |
 
 ## Assumptions and sources
 
 - The [cell configuration](../configs/cell.yaml) records each parameter and its source. The wall plane and extent come from the coursework precision points and study width. The 0.10 m lower edge and floor at the base plane are modelling choices.
-- The 0.300 m tool offset is a hypothesis based on the difference between the two recorded DH offsets. The 0.20 m roller width, 0.025 m roller radius, and link and tool capsule radii are assumptions. The capsules are coarse geometry, and the anchored base is excluded from floor clearance.
+- The 0.300 m tool offset is a hypothesis based on the difference between the two recorded DH offsets. The 0.20 m roller width, 0.025 m roller radius, and link and shaft capsule radii are assumptions. The shaft ends 0.10 m short of the roller axis to leave room for the assumed bracket region. The roller cylinder is included in floor clearance. The anchored base is excluded.
 - The sample spacing, tilt sweep, seed count, deduplication, 5° joint margin, 20 mm clearance, and 5° maximum step are study choices recorded in the configuration.
 - The position limits are from the pinned KUKA model. The link meshes and physical controller are outside the study. The checker uses the roller contact frame to keep the axis horizontal and allows the flange-to-roller line to tilt about the axis.
 - The numerical geometry supplies starting poses for SciPy least squares. The planar wrist-centre construction and the joint bounds classify targets and tilts for which no in-range pose is possible.
 
 ## Soft results
 
-| Wall distance | Tool length | Feasible share | Clearance failures | Joint-limit failures |
-| --- | --- | --- | --- | --- |
-| 1.00 m | 0.30 m | 0/544 | 512 | 32 |
-| 1.00 m | 0.20 m | 0/544 | 536 | 8 |
-| 1.00 m | 0.40 m | 0/544 | 502 | 42 |
-| 0.80 m | 0.30 m | 0/544 | 452 | 92 |
-| 1.20 m | 0.30 m | 0/544 | 544 | 0 |
+<!-- BEGIN B2 CASES -->
+| Wall distance | Tool length | Shaft setback | Feasible share | Joint limits | Continuity | No IK | Clearance by body |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.00 m | 0.30 m | 0.10 m | 502/544 | 32 | 10 | 0 | None |
+| 1.00 m | 0.20 m | 0.10 m | 534/544 | 8 | 2 | 0 | None |
+| 1.00 m | 0.40 m | 0.10 m | 444/544 | 42 | 10 | 0 | A2_to_A3 (38), A4_to_A5 (10) |
+| 0.80 m | 0.30 m | 0.10 m | 341/544 | 92 | 0 | 0 | A2_to_A3 (104), A4_to_A5 (5), A5_to_A6 (2) |
+| 1.20 m | 0.30 m | 0.10 m | 544/544 | 0 | 0 | 0 | None |
+| 1.00 m | 0.30 m | 0.05 m | 478/544 | 32 | 10 | 0 | tool_shaft (24) |
+| 1.00 m | 0.30 m | 0.15 m | 502/544 | 32 | 10 | 0 | None |
+<!-- END B2 CASES -->
 
-The assumed non-roller capsule extends to the roller axis. A 50 mm capsule radius at an axis 25 mm from the wall gives a signed gap of at most −25 mm. All five cases therefore rejected every sample, even though many achieved the target pose. There is no accepted joint trajectory or measured branch-change count. This result is specific to the study geometry and does not establish physical robot feasibility with a measured tool.
+The first B2 run reported 0% feasibility because the shaft capsule reached the roller axis. The axis was 25 mm from the wall at contact and the capsule radius was 50 mm, so the model forced a −25 mm gap and produced 512 clearance rejections. The shaft now ends at a sourced, assumed bracket setback, and the separate roller cylinder contributes to floor clearance while allowing wall contact. The nominal-contact regression checks the shaft with the arm omitted and fails if the old capsule is restored. The report names each body's wall and floor gap and the closest body and plane, so a future clearance artifact can be traced to its geometry.
 
 [Computed poses and case results](data/v1_1/roller_check.json) · [Sensitivity CSV](data/v1_1/sensitivity.csv)
 

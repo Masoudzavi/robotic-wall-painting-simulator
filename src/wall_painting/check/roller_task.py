@@ -67,19 +67,75 @@ def capsule_plane_gap(a: np.ndarray, b: np.ndarray, radius: float,
     return float(min((a - point) @ toward_free_space, (b - point) @ toward_free_space) - radius)
 
 
-def plane_clearances(q_dh: np.ndarray, roller_axis: np.ndarray, settings: dict):
-    """Check moving links and the non-roller tool shaft against both planes."""
+CAPSULE_BODIES = ("A1_to_A2", "A2_to_A3", "A3_to_A4", "A4_to_A5",
+                  "A5_to_A6", "A6_to_flange", "tool_shaft")
+
+
+@dataclass(frozen=True)
+class PlaneClearances:
+    gaps_m: dict[str, tuple[float | None, float]]
+    chain_m: np.ndarray
+    roller_axis_ends_m: np.ndarray
+
+    @property
+    def wall_gap_m(self) -> float:
+        return min(wall for wall, _ in self.gaps_m.values() if wall is not None)
+
+    @property
+    def floor_gap_m(self) -> float:
+        return min(floor for _, floor in self.gaps_m.values())
+
+    def report(self) -> dict:
+        measurements = (
+            (gap, body, plane)
+            for body, gaps in self.gaps_m.items()
+            for plane, gap in zip(("wall", "floor"), gaps, strict=True)
+            if gap is not None
+        )
+        gap, body, plane = min(measurements)
+        return {
+            "wall_gap_m": self.wall_gap_m,
+            "floor_gap_m": self.floor_gap_m,
+            "clearance_by_body_m": {
+                name: {"wall_gap_m": wall, "floor_gap_m": floor}
+                for name, (wall, floor) in self.gaps_m.items()
+            },
+            "closest_clearance": {"body": body, "plane": plane, "gap_m": gap},
+            "chain_m": self.chain_m.tolist(),
+            "roller_axis_ends_m": self.roller_axis_ends_m.tolist(),
+        }
+
+
+def plane_clearances(q_dh: np.ndarray, settings: dict) -> PlaneClearances:
+    """Check moving capsules and the roller against their applicable planes."""
     model = load_kuka()
     q_kuka = q_dh * SIGNS + OFFSETS_RAD
-    joints = model.chain_frames(q_kuka)[:, :3, 3]
-    # The anchored base is excluded from floor clearance. Moving links start at A1.
-    points = np.vstack((joints[1:], roller_axis))
+    frames = model.chain_frames(q_kuka)
+    flange = frames[-1]
+    tool_origin, tool_z, roller_direction = flange[:3, 3], flange[:3, 2], flange[:3, 0]
+    tool_length = settings["tool_length_m"]
+    bracket_offset = settings["tool_bracket_offset_m"]
+    if not 0 <= bracket_offset < tool_length:
+        raise ValueError("The bracket offset must be smaller than the tool length")
+    shaft_end = tool_origin + (tool_length - bracket_offset) * tool_z
+    roller_center = tool_origin + tool_length * tool_z
+    half_width = settings["roller_width_m"] / 2
+    roller_axis_ends = roller_center + np.array([-half_width, half_width])[:, None] * roller_direction
+
+    # The moving capsules start at A1, leaving the anchored base out of the check.
+    points = np.vstack((frames[1:, :3, 3], shaft_end))
     radii = np.array([*settings["link_radii_m"], settings["tool_radius_m"]])
-    wall = float(np.min(settings["wall_y_m"] - np.maximum(points[:-1, 1], points[1:, 1]) - radii))
-    floor = float(np.min(np.minimum(points[:-1, 2], points[1:, 2]) - settings["floor_z_m"] - radii))
-    # The roller makes contact with the wall, but its lower rim still clears the floor.
-    floor = min(floor, float(roller_axis[2] - settings["floor_z_m"] - settings["roller_radius_m"]))
-    return wall, floor, points
+    wall = settings["wall_y_m"] - np.maximum(points[:-1, 1], points[1:, 1]) - radii
+    floor = np.minimum(points[:-1, 2], points[1:, 2]) - settings["floor_z_m"] - radii
+    gaps = {body: (float(w), float(f)) for body, w, f in zip(CAPSULE_BODIES, wall, floor, strict=True)}
+
+    # For a finite cylinder the lowest end face is offset by the axial half-width.
+    # Within that face the vertical support of the circular section is r*sin(angle).
+    vertical_axis_component = float(np.clip(roller_direction[2], -1, 1))
+    rim_depth = settings["roller_radius_m"] * np.sqrt(1 - vertical_axis_component**2)
+    roller_floor = float(np.min(roller_axis_ends[:, 2]) - settings["floor_z_m"] - rim_depth)
+    gaps["roller"] = (None, roller_floor)  # Deliberate contact with the wall.
+    return PlaneClearances(gaps, points, roller_axis_ends)
 
 
 def _position_seeds(target: np.ndarray, dh: np.ndarray):
@@ -118,13 +174,11 @@ class Candidate:
     tilt_deg: float
     position_error_m: float
     orientation_error_rad: float
-    wall_gap_m: float
-    floor_gap_m: float
-    points: np.ndarray
+    clearance: PlaneClearances
 
     @property
     def clearance_m(self) -> float:
-        return min(self.wall_gap_m, self.floor_gap_m)
+        return min(self.clearance.wall_gap_m, self.clearance.floor_gap_m)
 
     def report(self) -> dict:
         return {
@@ -132,9 +186,7 @@ class Candidate:
             "tilt_deg": self.tilt_deg,
             "position_error_m": self.position_error_m,
             "orientation_error_rad": self.orientation_error_rad,
-            "wall_gap_m": self.wall_gap_m,
-            "floor_gap_m": self.floor_gap_m,
-            "chain_m": self.points.tolist(),
+            **self.clearance.report(),
             "branch": list(self.tag),
         }
 
@@ -153,7 +205,7 @@ def contact_candidates(contact: np.ndarray, settings: dict, rng: np.random.Gener
     best_rejected = None
     valid = []
     for tilt in tilt_angles:
-        wanted, axis = flange_target(contact, tilt, settings)
+        wanted, _ = flange_target(contact, tilt, settings)
         seeds = []
         for angles, tag in _position_seeds(wanted, dh):
             had_pose = True
@@ -178,9 +230,9 @@ def contact_candidates(contact: np.ndarray, settings: dict, rng: np.random.Gener
             if not result.success or any(np.max(np.abs(wrapped_joint_delta(q - other))) < dedup for other in solved):
                 continue
             solved.append(q)
-            wall_gap, floor_gap, points = plane_clearances(q, axis, settings)
+            clearance = plane_clearances(q, settings)
             candidate = Candidate(q, tag, float(tilt), result.translation_error_m,
-                                  result.orientation_error_rad, wall_gap, floor_gap, points)
+                                  result.orientation_error_rad, clearance)
             if candidate.clearance_m >= settings["clearance_margin_m"]:
                 valid.append(candidate)
             elif best_rejected is None or candidate.clearance_m > best_rejected.clearance_m:

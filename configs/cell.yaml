@@ -27,7 +27,10 @@ link_radii_m:
   source: "assumed: coarse upper-arm, forearm and wrist capsules; not KUKA geometry"
 tool_radius_m:
   value: 0.05
-  source: "assumed: coarse tool capsule from flange to roller axis"
+  source: "assumed: tool shaft capsule radius"
+tool_bracket_offset_m:
+  value: 0.10
+  source: "assumed: roller frame bracket region near the roller; not from coursework"
 sample_spacing_m:
   value: 0.02
   source: "assumed: Option B study grid"
@@ -67,3 +70,6 @@ sensitivity_tool_lengths_m:
 sensitivity_wall_distances_m:
   value: [0.8,1,1.2]
   source: "assumed: Option B wall distance sensitivity cases"
+sensitivity_tool_bracket_offsets_m:
+  value: [0.05,0.10,0.15]
+  source: "assumed: roller bracket offset sensitivity cases"

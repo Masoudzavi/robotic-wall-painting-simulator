@@ -27,6 +27,9 @@ LABELS = {
 ROLLER_MARKERS = ("<!-- BEGIN ROLLER RESULTS -->", "<!-- END ROLLER RESULTS -->")
 SUMMARY_MARKERS = ("<!-- BEGIN ROLLER SUMMARY -->", "<!-- END ROLLER SUMMARY -->")
 BASELINE_MARKERS = ("<!-- BEGIN V1 CAPTION -->", "<!-- END V1 CAPTION -->")
+STATUS_GATE_MARKERS = ("<!-- BEGIN B2 GATES -->", "<!-- END B2 GATES -->")
+STATUS_SENSITIVITY_MARKERS = ("<!-- BEGIN B2 CASES -->", "<!-- END B2 CASES -->")
+SENSITIVITY_HEADERS = ("Wall distance", "Tool length", "Shaft setback", "Feasible share")
 
 
 def result_sentence(report):
@@ -70,35 +73,86 @@ def result_rows(report):
 
 def _result_note(report):
     result, config = report["default"], report["config"]
-    radius, tool = (config[key]["value"] for key in ("roller_radius_m", "tool_radius_m"))
-    gap = result["best_rejected_clearance_m"]
-    measurements = (
-        f"The assumed roller axis is {radius * 1000:g} mm from the wall. "
-        f"The {tool * 1000:g} mm tool capsule extends to that axis, so its signed wall gap "
-        f"is at most {(radius - tool) * 1000:g} mm. "
+    gap = (config["roller_radius_m"]["value"] + result["tool_bracket_offset_m"]
+           - config["tool_radius_m"]["value"])
+    note = (
+        f"At nominal contact, the shaft capsule alone has {gap * 1000:g} mm of wall clearance. "
+        f"The shaft stops {result['tool_bracket_offset_m'] * 1000:g} mm short of the roller axis. "
+        "The separate roller cylinder is checked against the floor and allowed to touch the wall. "
     )
-    if gap is not None:
-        measurements += f"The best gap among rejected poses was {gap * 1000:.1f} mm. "
-    if result["feasible_samples"] == 0:
-        measurements += "No sample qualified for an accepted trajectory."
-    return measurements.strip()
+    failed = sum(result["clearance_failures_by_body"].values())
+    note += f"{failed} default targets failed clearance; the JSON report identifies the limiting bodies."
+    return note
+
+
+def _case_dimensions(case):
+    return tuple(f"{case[key]:.2f} m" for key in
+                 ("wall_distance_m", "tool_length_m", "tool_bracket_offset_m"))
+
+
+def render_status_gates(report):
+    result = report["default"]
+    config = report["config"]
+    counts = result["reasons"]
+    pose_passes = (
+        (result["worst_position_error_m"] is None
+         or result["worst_position_error_m"] <= config["position_tolerance_m"]["value"])
+        and (result["worst_orientation_error_rad"] is None
+             or result["worst_orientation_error_rad"] <= config["orientation_tolerance_rad"]["value"])
+    )
+    clearance_passes = (
+        (result["minimum_accepted_clearance_m"] is None
+         or result["minimum_accepted_clearance_m"] >= config["clearance_margin_m"]["value"])
+        and (result["largest_joint_step_deg"] is None
+             or result["largest_joint_step_deg"] <= config["maximum_joint_step_deg"]["value"])
+        and sum(counts.values()) == result["sample_count"]
+    )
+    body_passes = all(sum(case["clearance_failures_by_body"].values()) == case["reasons"].get("clearance", 0)
+                      for case in report["sensitivity"])
+    position_error = _value(result["worst_position_error_m"], ".2e", " m")
+    orientation_error = _value(result["worst_orientation_error_rad"], ".2e", " rad")
+    gap = _value(result["minimum_accepted_clearance_m"], ".3f", " m")
+    step = _value(result["largest_joint_step_deg"], ".2f", "°")
+    return _markdown_table(("Numerical gate", "Result", "Measured evidence"), [
+        ("Full-pose IK", "PASS" if pose_passes else "FAIL",
+         f"Worst position error {position_error} and orientation error {orientation_error}."),
+        ("Clearance and continuity", "PASS" if clearance_passes else "FAIL",
+         f"{result['feasible_samples']}/{result['sample_count']} feasible. "
+         f"{counts.get('joint_limit', 0)} joint-limit, {counts.get('clearance', 0)} clearance, "
+         f"{counts.get('continuity', 0)} continuity and {counts.get('no_ik_solution', 0)} no-IK failures. "
+         f"Minimum accepted clearance {gap}. Largest accepted joint step {step}."),
+        ("Per-body reporting", "PASS" if body_passes else "FAIL",
+         "Clearance failures in every case are accounted for by the closest body on the best rejected pose."),
+    ])
+
+
+def render_status_sensitivity(report):
+    rows = []
+    for case in report["sensitivity"]:
+        reasons = case["reasons"]
+        bodies = ", ".join(f"{name} ({count})" for name, count in case["clearance_failures_by_body"].items())
+        rows.append((*_case_dimensions(case),
+                     f"{case['feasible_samples']}/{case['sample_count']}",
+                     str(reasons.get("joint_limit", 0)), str(reasons.get("continuity", 0)),
+                     str(reasons.get("no_ik_solution", 0)), bodies or "None"))
+    return _markdown_table((*SENSITIVITY_HEADERS, "Joint limits", "Continuity", "No IK", "Clearance by body"), rows)
 
 
 def render_results(report, *, html=False):
     note = _result_note(report)
     metrics = result_rows(report)
     sensitivity = [
-        (f"{case['wall_distance_m']:.2f} m", f"{case['tool_length_m']:.2f} m", f"{case['feasible_share']:.1%}")
+        (*_case_dimensions(case), f"{case['feasible_share']:.1%}")
         for case in report["sensitivity"]
     ]
     if html:
         return ("<div class='table-wrap'>" + _html_table(("Measure", "Result", "Gate"), metrics) + "</div>\n"
                 f"<p>{escape(note)}</p>\n<h3>Sensitivity</h3>\n"
-                "<div class='table-wrap'>" + _html_table(("Wall distance", "Tool length", "Feasible share"), sensitivity) + "</div>")
+                "<div class='table-wrap'>" + _html_table(SENSITIVITY_HEADERS, sensitivity) + "</div>")
     return ("\n\n".join((
         _markdown_table(("Measure", "Result", "Gate"), metrics),
         note,
-        "### Sensitivity\n\n" + _markdown_table(("Wall distance", "Tool length", "Feasible share"), sensitivity),
+        "### Sensitivity\n\n" + _markdown_table(SENSITIVITY_HEADERS, sensitivity),
     )))
 
 
@@ -137,6 +191,9 @@ def update_release_pages(report):
     caption = baseline_caption(baseline)
     _replace_block(page, BASELINE_MARKERS, escape(caption))
     _replace_block(Path("docs/errata.md"), BASELINE_MARKERS, caption)
+    status = Path("docs/v1_1_status.md")
+    _replace_block(status, STATUS_GATE_MARKERS, render_status_gates(report))
+    _replace_block(status, STATUS_SENSITIVITY_MARKERS, render_status_sensitivity(report))
 
 
 def _plot_wall(report, out):
@@ -193,7 +250,8 @@ def _animate(report, out):
     xs, zs = np.meshgrid(config["wall_x_limits_m"]["value"], [config["wall_z_min_m"]["value"], config["wall_z_max_m"]["value"]])
     poses = [row["solution"] or row["diagnostic_candidate"] for row in chosen if row]
     points = np.vstack([np.column_stack((xs.flat, np.full(xs.size, wall), zs.flat)),
-                        *[pose["chain_m"] for pose in poses]])
+                        *[pose["chain_m"] for pose in poses],
+                        *[pose["roller_axis_ends_m"] for pose in poses]])
     low, high = points.min(axis=0) - .14, points.max(axis=0) + .14
     extent = high - low
     clearance_limit = config["clearance_margin_m"]["value"]
@@ -209,6 +267,8 @@ def _animate(report, out):
             clearance = min(pose["wall_gap_m"], pose["floor_gap_m"])
             color = "#ae3b49" if clearance < clearance_limit else "#ac6319" if clearance <= .05 else "#586775"
             axis.plot(*chain.T, "-o", linewidth=2.2, markersize=3.5, color=color)
+            roller_ends = np.array(pose["roller_axis_ends_m"])
+            axis.plot(*roller_ends.T, linewidth=4, color="#174053")
             axis.scatter(*row["contact_m"], marker="x", color="#174053")
         axis.set(xlim=(low[0], high[0]), ylim=(low[1], high[1]), zlim=(low[2], high[2]),
                  xlabel="X (m)", ylabel="Y (m)", zlabel="Z (m)")
