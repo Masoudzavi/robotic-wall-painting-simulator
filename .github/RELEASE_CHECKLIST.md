@@ -22,6 +22,6 @@ The repo is technically **prepared for GitHub publication as an educational simu
 
 ## Publish
 
-**GitHub web interface:** Create a new repository on github.com without a prebuilt README, then upload/unzip the repository contents with Git (recommended). See `GITHUB_SETUP.md` for the exact commands and the GitHub Pages Actions steps.
+Review the [v1.1 status and owner actions](../docs/v1_1_status.md). The existing GitHub Pages workflow deploys the docs directory after the approved changes reach the default branch.
 
 **The archive provided with this project is not itself a GitHub repository.** Unzip its contents, run `git init`, and push to GitHub when you've reviewed the publication gate.

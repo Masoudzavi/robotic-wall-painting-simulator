@@ -2,6 +2,12 @@
 
 ## Errors in v1 (December 2026)
 
+![Archived position-only motion crossing the wall plane](media/position_ik_robot_animation.gif)
+
+<!-- BEGIN V1 CAPTION -->
+v1 result: in 80 of 116 samples the wrist crosses the wall plane (worst 0.28 m), and no sample holds the tool within 30° of the wall normal. Measured in docs/data/baseline_v1.json. Kept as the starting point for v2.
+<!-- END V1 CAPTION -->
+
 | Issue | Evidence and consequence | v1.1 correction |
 | --- | --- | --- |
 | The arm crosses the wall | The [archived baseline](data/baseline_v1.json) reports wall penetration in 80/116 samples, with a worst penetration of 0.28 m. That motion cannot demonstrate physical clearance. | Retain the v1 animation as evidence and check clearance separately in the revised task. |

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
-from .kinematics import LEGACY_DH_SI, forward_kinematics
+from .kinematics import LEGACY_DH_SI, chain_transforms
 from .model.legacy import coursework_joint_bounds
 
 
@@ -45,14 +45,35 @@ def pose_ik(target_pose: np.ndarray, q0: np.ndarray | None = None,
     best = None
     evaluations = 0
 
+    cached_q = frames = error = None
+
     def residual(q: np.ndarray) -> np.ndarray:
-        actual = forward_kinematics(q, dh)
-        position = actual[:3, 3] - target[:3, 3]
+        nonlocal cached_q, frames, error
+        cached_q = np.array(q, copy=True)
+        frames = np.asarray(chain_transforms(q, dh))
+        actual = frames[-1]
         rotation = Rotation.from_matrix(R @ actual[:3, :3].T).as_rotvec()
-        return np.r_[position, rotation]
+        error = np.r_[actual[:3, 3] - target[:3, 3], rotation]
+        return error
+
+    def jacobian(q: np.ndarray) -> np.ndarray:
+        if cached_q is None or not np.array_equal(cached_q, q):
+            residual(q)
+        axes = frames[:-1, :3, 2]
+        linear = np.cross(axes, frames[-1, :3, 3] - frames[:-1, :3, 3])
+        phi = error[3:]
+        x, y, z = phi
+        hat = np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
+        theta = np.linalg.norm(phi)
+        # Right inverse SO(3) Jacobian for log(R_target R_actual^T).
+        factor = (1 / 12 if theta < 1e-4 else
+                  (1 - theta / (2 * np.tan(theta / 2))) / theta**2)
+        right_inverse = np.eye(3) + .5 * hat + factor * hat @ hat
+        return np.vstack((linear.T, -right_inverse @ axes.T))
 
     for start in starters:
-        sol = least_squares(residual, np.clip(start, lower + 1e-8, upper - 1e-8),
+        initial = np.clip(start, lower + 1e-8, upper - 1e-8)
+        sol = least_squares(residual, initial, jac=jacobian,
                             bounds=(lower, upper),
                             max_nfev=140, ftol=1e-10, xtol=1e-10, gtol=1e-10)
         evaluations += sol.nfev

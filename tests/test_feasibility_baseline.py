@@ -68,5 +68,5 @@ def test_published_baseline_caption_matches_report():
         "Measured in docs/data/baseline_v1.json. Kept as the starting point for v2."
     )
     root = DATA.parents[1]
-    for path in (root / "README.md", root / "docs/index.html"):
+    for path in (root / "docs/errata.md", root / "docs/index.html"):
         assert caption in path.read_text(encoding="utf-8"), path

@@ -1,0 +1,87 @@
+wall_y_m:
+  value: 1
+  source: "2024 MATLAB, Path Planning XYZ.mlx, finding 5"
+wall_x_limits_m:
+  value: [-0.4,0.4]
+  source: "2024 MATLAB, Path Planning XYZ.mlx, finding 5 and 0.80 m coursework width"
+wall_z_min_m:
+  value: 0.1
+  source: "assumed: avoids floor contact"
+wall_z_max_m:
+  value: 2.8
+  source: "2024 MATLAB, Path Planning XYZ.mlx, finding 5"
+floor_z_m:
+  value: 0
+  source: "assumed: base plane"
+roller_width_m:
+  value: 0.2
+  source: "assumed: v1 reconstruction"
+roller_radius_m:
+  value: 0.025
+  source: "assumed: Option B circular roller"
+tool_length_m:
+  value: 0.3
+  source: "hypothesis: 453 - 153 mm, finding 1; not confirmed"
+link_radii_m:
+  value: [0.12,0.12,0.1,0.08,0.08,0.08]
+  source: "assumed: coarse upper-arm, forearm and wrist capsules; not KUKA geometry"
+tool_radius_m:
+  value: 0.05
+  source: "assumed: tool shaft capsule radius"
+tool_bracket_offset_m:
+  value: 0.10
+  source: "assumed: roller frame bracket region near the roller; not from coursework"
+tool_bracket_cross_section_m:
+  value: 0.025
+  source: "assumed: square bracket cross-section with side equal to the modelled roller radius; no bracket dimensions in coursework"
+sample_spacing_m:
+  value: 0.02
+  source: "assumed: Option B study grid"
+tilt_range_deg:
+  value: [-30,30]
+  source: "assumed: Option B tilt sweep"
+tilt_step_deg:
+  value: 5
+  source: "assumed: Option B tilt step"
+minimum_seed_count:
+  value: 16
+  source: "assumed: specified deterministic study search"
+rng_seed:
+  value: 42
+  source: "assumed: fixed reproducibility seed"
+joint_margin_deg:
+  value: 5
+  source: "assumed: Option B mechanical range buffer"
+solution_dedup_deg:
+  value: 1
+  source: "assumed: Option B wrap-aware IK deduplication"
+clearance_margin_m:
+  value: 0.02
+  source: "assumed: Option B clearance gate"
+roller_speed_m_s:
+  value: 0.25
+  source: "assumed: typical manual roller speed; not from coursework"
+velocity_margin:
+  value: 0.8
+  source: "assumed: use at most 80% of each vendored KUKA joint velocity limit"
+sensitivity_roller_speeds_m_s:
+  value: [0.15,0.25,0.40]
+  source: "assumed: owner-requested roller speed sensitivity cases"
+diagnostic_joint_step_deg:
+  value: 5
+  source: "assumed: historical Option B step reference for diagnostics only"
+position_tolerance_m:
+  value: 0.000001
+  source: "assumed: Option B numerical IK gate"
+orientation_tolerance_rad:
+  value: 0.000001
+  source: "assumed: Option B numerical IK gate"
+sensitivity_tool_lengths_m:
+  value: [0.2,0.4]
+  source: "assumed: Option B tool length sensitivity cases"
+sensitivity_wall_distances_m:
+  value: [0.80,0.85,0.90,0.95,1.00,1.05,1.10,1.15,1.20,1.25,1.30,1.35,1.40,1.45,1.50,1.55,1.60]
+  source: "assumed: owner-requested base-distance sweep in 0.05 m steps"
+sensitivity_tool_bracket_offsets_m:
+  value: [0.05,0.10,0.15]
+  source: "assumed: roller bracket offset sensitivity cases"

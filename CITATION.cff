@@ -4,7 +4,7 @@ title: "Robotic Wall Painting Simulator: Reproducible MSc Coursework Reconstruct
 authors:
   - family-names: Esmaeili
     given-names: Masoud
-version: 1.0.0
+version: 1.1.0
 license: MIT
 type: software
 abstract: "Educational source-grounded 6R robot kinematics, idealized wall raster, and logical fault-recovery simulation; not a hardware-ready controller."
