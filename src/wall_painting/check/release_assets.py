@@ -43,16 +43,34 @@ def base_distance_cases(report):
     return sorted(
         (case for case in report["sensitivity"]
          if case["tool_length_m"] == default["tool_length_m"]
-         and case["tool_bracket_offset_m"] == default["tool_bracket_offset_m"]),
+         and case["tool_bracket_offset_m"] == default["tool_bracket_offset_m"]
+         and case["roller_speed_m_s"] == default["roller_speed_m_s"]),
         key=lambda case: case["wall_distance_m"],
     )
 
 
-def first_single_segment_case(report):
-    for case in base_distance_cases(report):
-        if all(run["segment_count"] == 1 for run in case["longest_segments_by_stroke"]):
-            return case
-    return None
+def complete_distance_groups(report):
+    """Group adjacent successful grid points without interpolating across gaps."""
+    def complete(case):
+        return (case["feasible_samples"] == case["sample_count"]
+                and all(run["segment_count"] == 1 for run in case["longest_segments_by_stroke"]))
+
+    return [[case["wall_distance_m"] for case in group]
+            for passed, group in groupby(base_distance_cases(report), key=complete) if passed]
+
+
+def distance_summary(report):
+    groups = complete_distance_groups(report)
+    speed = report["default"]["roller_speed_m_s"]
+    distances = [f"{g[0]:.2f} m" if len(g) == 1 else f"{g[0]:.2f}–{g[-1]:.2f} m" for g in groups]
+    if not groups:
+        return f"At {speed:.2f} m/s, no tested base distance gives four uninterrupted full strokes."
+    where = ", ".join(distances)
+    if all(len(g) == 1 for g in groups):
+        return (f"At {speed:.2f} m/s, all four strokes are uninterrupted only at isolated points "
+                f"in the sweep ({where}). These samples do not establish a distance threshold.")
+    return (f"At {speed:.2f} m/s, all four strokes run uninterrupted over the full sampled height "
+            f"at every tested base distance in {where}. The sweep makes no prediction between grid points.")
 
 
 def _blocked_band(stroke):
@@ -96,37 +114,27 @@ def result_sentence(report):
 
     caveat = (f"under the stated geometry assumptions (capsule links, assumed {result['tool_length_m']:.2f} m "
               f"tool and {config['tool_bracket_cross_section_m']['value'] * 1000:g} mm bracket)")
-    first = first_single_segment_case(report)
-    if first is None:
-        sweep = f"None of the tested base distances gives one segment per stroke {caveat}."
-    else:
-        sweep = (
-            f"The smallest tested base distance with one uninterrupted segment in each of the four strokes "
-            f"is {first['wall_distance_m']:.2f} m {caveat}."
-        )
-        if first["feasible_samples"] == first["sample_count"]:
-            sweep += " That case includes every sampled height in all four strokes."
-        else:
-            full = next((case for case in base_distance_cases(report)
-                         if case["uninterrupted_segment_count"] == len(ranges)
-                         and case["feasible_samples"] == case["sample_count"]), None)
-            if full is not None:
-                sweep += f"The first tested distance covering every sampled height is {full['wall_distance_m']:.2f} m."
-            else:
-                sweep += " Every tested distance leaves some sampled heights excluded."
+    sweep = (
+        f"{distance_summary(report)} This holds {caveat}."
+    )
+    wrist = (
+        "The inner strokes pass in front of the robot, where |A5| approaches zero (a wrist singularity) "
+        "and the need for faster wrist rotation can limit continuity at larger base distances."
+    )
     secondary = (
         f"At {result['wall_distance_m']:.2f} m, {result['feasible_share']:.1%} of sampled targets passed. "
         "These checks describe sampled poses and adjacent steps."
     )
-    return "\n\n".join((intro, sweep, secondary))
+    return "\n\n".join((sweep, wrist, intro, secondary))
 
 
 def render_summary(report, *, html=False):
     summary = result_sentence(report)
     if not html:
         return summary
-    intro, sweep, secondary = summary.split("\n\n")
-    return f'<p class="result">{escape(intro)}</p>\n<p>{escape(sweep)}</p>\n<p>{escape(secondary)}</p>'
+    headline, *details = summary.split("\n\n")
+    return "\n".join([f'<p class="result">{escape(headline)}</p>',
+                      *(f"<p>{escape(paragraph)}</p>" for paragraph in details)])
 
 
 def wall_caption(report):
@@ -158,7 +166,7 @@ def result_rows(report):
     result, config = report["default"], report["config"]
     orientation = config["orientation_tolerance_rad"]["value"]
     clearance = config["clearance_margin_m"]["value"]
-    step = config["maximum_joint_step_deg"]["value"]
+    step = config["diagnostic_joint_step_deg"]["value"]
     return [
         ("Continuous paintable length", f"{result['continuous_paintable_length_m']:.2f} m", "Sum of the longest sampled run per stroke"),
         ("Feasible share", f"{result['feasible_share']:.1%}", "All per-sample gates"),
@@ -166,9 +174,12 @@ def result_rows(report):
          _value(result["worst_orientation_error_rad"], ".2e", " rad"), f"≤ {orientation:g} rad"),
         ("Minimum clearance among accepted samples",
          _value(result["minimum_accepted_clearance_m"], ".3f", " m"), f"≥ {clearance:.2f} m"),
-        ("Largest accepted joint step", _value(result["largest_joint_step_deg"], ".2f", "°"), f"≤ {step:g}°"),
+        ("Peak joint velocity fraction", _value(result["peak_velocity_fraction"], ".1%", ""),
+         f"≤ {config['velocity_margin']['value']:.0%} of each joint’s rated speed"),
+        ("Largest accepted joint step", _value(result["largest_joint_step_deg"], ".2f", "°"),
+         f"Diagnostic only. {result['steps_over_reference']} intervals exceed {step:g}°"),
         ("Uninterrupted sampled stroke segments", str(result["uninterrupted_segment_count"]), "Resets at every gap and stroke boundary"),
-        ("Branch changes", _value(result["branch_changes"], "d", ""), "Subject to the joint-step gate"),
+        ("Branch changes", _value(result["branch_changes"], "d", ""), "Within velocity-checked segments"),
         ("Minimum |A5|", _value(result["minimum_abs_a5_deg"], ".2f", "°"), "Reported as a diagnostic"),
     ]
 
@@ -192,7 +203,8 @@ def _offset_note(report):
     default = report["default"]
     cases = [case for case in report["sensitivity"]
              if case["wall_distance_m"] == default["wall_distance_m"]
-             and case["tool_length_m"] == default["tool_length_m"]]
+             and case["tool_length_m"] == default["tool_length_m"]
+             and case["roller_speed_m_s"] == default["roller_speed_m_s"]]
     metrics = {(case["feasible_samples"], case["continuous_paintable_length_m"]) for case in cases}
     if len(cases) > 1 and len(metrics) == 1:
         return ("The tested bracket offsets give the same accepted share and continuous paintable length "
@@ -218,10 +230,13 @@ def render_status_gates(report):
     clearance_passes = (
         (result["minimum_accepted_clearance_m"] is None
          or result["minimum_accepted_clearance_m"] >= config["clearance_margin_m"]["value"])
-        and (result["largest_joint_step_deg"] is None
-             or result["largest_joint_step_deg"] <= config["maximum_joint_step_deg"]["value"])
         and sum(counts.values()) == result["sample_count"]
     )
+    velocity_passes = all(case["peak_velocity_fraction"] is None
+                          or case["peak_velocity_fraction"] <= config["velocity_margin"]["value"]
+                          for case in report["sensitivity"])
+    peak = max(case["peak_velocity_fraction"] for case in report["sensitivity"]
+               if case["peak_velocity_fraction"] is not None)
     body_passes = all(sum(case["clearance_failures_by_body"].values()) == case["reasons"].get("clearance", 0)
                       for case in report["sensitivity"])
     position_error = _value(result["worst_position_error_m"], ".2e", " m")
@@ -237,12 +252,15 @@ def render_status_gates(report):
          f"Worst position error {position_error} and orientation error {orientation_error}."),
         ("Joint margin", "PASS" if joint_passes else "FAIL",
          f"Smallest accepted margin {_value(joint_margin, '.3f', '°')}. Gate {margin_limit:g}°."),
-        ("Clearance and continuity", "PASS" if clearance_passes else "FAIL",
+        ("Clearance and counts", "PASS" if clearance_passes else "FAIL",
          f"{result['feasible_samples']}/{result['sample_count']} feasible. "
          f"{counts.get('joint_limit', 0)} joint-limit, {counts.get('clearance', 0)} clearance, "
          f"{counts.get('continuity', 0)} continuity and {counts.get('no_ik_solution', 0)} no-IK failures. "
          f"Minimum accepted clearance {gap}. Largest accepted joint step {step}. "
          f"{result['uninterrupted_segment_count']} uninterrupted sampled segments."),
+        ("Sampled joint velocities", "PASS" if velocity_passes else "FAIL",
+         f"Highest accepted fraction across all cases {peak:.2%}. "
+         f"Gate {config['velocity_margin']['value']:.0%} per joint. Step size is diagnostic only."),
         ("Per-body reporting", "PASS" if body_passes else "FAIL",
          "Clearance failures in every case are accounted for by the closest body on the best rejected pose."),
     ])
@@ -253,12 +271,33 @@ def render_status_sensitivity(report):
     for case in report["sensitivity"]:
         reasons = case["reasons"]
         bodies = ", ".join(f"{name} ({count})" for name, count in case["clearance_failures_by_body"].items())
-        rows.append((*_case_dimensions(case),
+        rows.append((f"{case['roller_speed_m_s']:.2f} m/s", *_case_dimensions(case),
                      f"{case['feasible_samples']}/{case['sample_count']}",
                      str(case["uninterrupted_segment_count"]), f"{case['continuous_paintable_length_m']:.2f} m",
                      str(reasons.get("joint_limit", 0)), str(reasons.get("continuity", 0)),
                      str(reasons.get("no_ik_solution", 0)), bodies or "None"))
-    return _markdown_table((*SENSITIVITY_HEADERS, "Joint limits", "Continuity", "No IK", "Clearance by body"), rows)
+    cases = _markdown_table(("Speed", *SENSITIVITY_HEADERS, "Joint limits", "Continuity", "No IK",
+                             "Clearance by body"), rows)
+    default = report["default"]
+    details = []
+    for case in speed_cases(report):
+        if case["roller_speed_m_s"] != default["roller_speed_m_s"]:
+            continue
+        for stroke in case["velocity_by_stroke"]:
+            peaks = stroke["peak_velocity_by_joint"]
+            details.append((
+                f"{case['wall_distance_m']:.2f}", f"{stroke['x_m']:+.2f}",
+                _value(stroke["minimum_abs_a5_deg"], ".2f", "°") + " at "
+                + _value(stroke["minimum_abs_a5_z_m"], ".2f", " m"),
+                *(f"{v['fraction']:.1%} at {v['from_z_m']:.2f}→{v['to_z_m']:.2f}" if v else "No pair"
+                  for v in peaks.values()),
+            ))
+    headings = ("Distance (m)", "Stroke X (m)", "Min |A5| and Z", "A1", "A2", "A3", "A4", "A5", "A6")
+    return "\n\n".join((
+        cases, f"### Joint peaks at {default['roller_speed_m_s']:.2f} m/s", velocity_note(report),
+        "Each joint column gives its peak fraction and the corresponding start and end heights in metres.",
+        _markdown_table(headings, details),
+    ))
 
 
 def render_status_continuity(report):
@@ -267,12 +306,12 @@ def render_status_continuity(report):
     rows = []
     summaries = []
     for label, study in ((f"Reviewed {reviewed['source_commit'][:7]}", reviewed),
-                         ("Bracket included", default)):
+                         ("Current study", default)):
         segments = [segment for stroke in study["strokes"] for segment in stroke["segments"]]
         breaks = [point for stroke in study["strokes"] for point in stroke["continuity_breaks"]]
         length = fsum(segment["length_m"] for segment in segments)
         summaries.append(
-            f"{label} has {len(segments)} uninterrupted sampled segments spanning {length:.2f} m "
+            f"{label} — {len(segments)} uninterrupted sampled segments spanning {length:.2f} m "
             f"in total and {len(breaks)} continuity breaks."
         )
         for number, stroke in enumerate(study["strokes"], start=1):
@@ -287,6 +326,28 @@ def render_status_continuity(report):
     return " ".join(summaries) + "\n\n" + _markdown_table(header, rows) + "\n\n" + info
 
 
+def speed_cases(report):
+    default = report["default"]
+    sites = {default["wall_distance_m"], report["best_wall_distance_m"]}
+    return sorted(
+        (case for case in report["sensitivity"] if case["wall_distance_m"] in sites
+         and case["tool_length_m"] == default["tool_length_m"]
+         and case["tool_bracket_offset_m"] == default["tool_bracket_offset_m"]),
+        key=lambda case: (case["wall_distance_m"], case["roller_speed_m_s"]),
+    )
+
+
+def velocity_note(report):
+    config = report["config"]
+    return (
+        f"For each {config['sample_spacing_m']['value'] * 1000:g} mm interval, the checker divides the absolute wrapped "
+        "joint displacement by the travel time (spacing divided by roller speed). "
+        f"Each average rate must stay within {config['velocity_margin']['value']:.0%} of that joint’s "
+        "KUKA limit. Peak fractions use the full limits and include only accepted intervals. "
+        "This check does not bound instantaneous speed or acceleration between samples."
+    )
+
+
 def render_results(report, *, html=False):
     note = _result_note(report)
     metrics = result_rows(report)
@@ -295,12 +356,26 @@ def render_results(report, *, html=False):
         (*_case_dimensions(case), f"{case['feasible_share']:.1%}", str(case["uninterrupted_segment_count"]),
          f"{case['continuous_paintable_length_m']:.2f} m")
         for case in report["sensitivity"] if case["wall_distance_m"] == default["wall_distance_m"]
+        and case["roller_speed_m_s"] == default["roller_speed_m_s"]
     ]
     runs = [
         (f"{run['x_m']:.2f} m", _range_text(run["z_range_m"]), f"{run['length_m']:.2f} m")
         for run in default["longest_segments_by_stroke"]
     ]
     run_headings = ("Stroke X", "Longest sampled Z range", "Length")
+    speed_headers = ("Distance", "Roller speed", "Accepted", "Segments", "Longest-run total", "Peak fraction")
+    speeds = [
+        (f"{case['wall_distance_m']:.2f} m", f"{case['roller_speed_m_s']:.2f} m/s",
+         f"{case['feasible_samples']}/{case['sample_count']}", str(case["uninterrupted_segment_count"]),
+         f"{case['continuous_paintable_length_m']:.2f} m", _value(case["peak_velocity_fraction"], ".1%", ""))
+        for case in speed_cases(report)
+    ]
+    method = (
+        f"The comparison uses the 2024 distance and {report['best_wall_distance_m']:.2f} m. "
+        f"At {default['roller_speed_m_s']:.2f} m/s, we rank distances by the sum of the longest runs, "
+        "breaking ties by the lowest peak velocity fraction and then the shortest distance. "
+        "The path search runs again at each speed."
+    )
     offset_note = _offset_note(report)
     definition = ("Continuous paintable length sums the longest accepted run on each stroke. "
                   "Its endpoints come from the sampled grid.")
@@ -311,7 +386,9 @@ def render_results(report, *, html=False):
                 "<div class='table-wrap'>" + _html_table(run_headings, runs) + "</div>\n"
                 "<h3>Tool length and shaft setback</h3>\n"
                 "<div class='table-wrap'>" + _html_table(SENSITIVITY_HEADERS, sensitivity) + "</div>\n"
-                f"<p>{escape(offset_note)}</p>")
+                f"<p>{escape(offset_note)}</p>\n<h3>Roller speed sensitivity</h3>\n"
+                f"<p>{escape(method)}</p>\n<p>{escape(velocity_note(report))}</p>\n"
+                "<div class='table-wrap'>" + _html_table(speed_headers, speeds) + "</div>")
     return "\n\n".join((
         _markdown_table(("Measure", "Result", "Gate"), metrics),
         note,
@@ -321,6 +398,10 @@ def render_results(report, *, html=False):
         "### Tool length and shaft setback",
         _markdown_table(SENSITIVITY_HEADERS, sensitivity),
         offset_note,
+        "### Roller speed sensitivity",
+        method,
+        velocity_note(report),
+        _markdown_table(speed_headers, speeds),
     ))
 
 
@@ -331,7 +412,7 @@ def _html_table(headers, rows):
 
 
 def _markdown_table(headers, rows):
-    header = "| " + " | ".join(headers) + " |"
+    header = "| " + " | ".join(label.replace("|", r"\|") for label in headers) + " |"
     divider = "| " + " | ".join("---" for _ in headers) + " |"
     content = ["| " + " | ".join(value.replace("|", r"\|") for value in row) + " |" for row in rows]
     return "\n".join([header, divider, *content])
@@ -497,7 +578,7 @@ def _plot_base_distance(report, out):
     axes[1].set_ylim(bottom=0)
     axes[1].set_xlabel("Base-to-wall distance (m)")
     axes[1].set_xticks(distances[::4])
-    fig.suptitle("Base-distance sweep with the default tool")
+    fig.suptitle(f"Base-distance sweep at {report['default']['roller_speed_m_s']:.2f} m/s")
     fig.savefig(out / "base_distance_sweep.png", dpi=155)
     plt.close(fig)
 

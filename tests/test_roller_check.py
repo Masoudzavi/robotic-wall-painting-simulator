@@ -22,7 +22,9 @@ from wall_painting.check.release_assets import (
     render_status_gates,
     render_status_continuity,
     render_status_sensitivity,
-    first_single_segment_case,
+    complete_distance_groups,
+    distance_summary,
+    speed_cases,
     render_summary,
     wall_caption,
 )
@@ -38,6 +40,7 @@ from wall_painting.check.roller_task import (
     plane_clearances,
     samples_by_stroke,
     select_continuous_path,
+    velocity_fractions,
 )
 from wall_painting.model.kuka import load_kuka
 from wall_painting.model.legacy import kuka_to_legacy, wrapped_joint_delta
@@ -129,7 +132,7 @@ def test_continuity_uses_wrap_aware_steps_and_rejects_jumps():
     clearance = PlaneClearances({"tool_shaft": (.03, .03)}, *(np.zeros((2, 3)) for _ in range(3)))
     rungs = [[Candidate(q, (0, 0, 0), 0., 0., 0., clearance)]
              for q in (before, after, disconnected)]
-    assert sorted(select_continuous_path(rungs, np.deg2rad(5))) == [0, 1]
+    assert sorted(select_continuous_path(rungs, settings())) == [0, 1]
 
 
 def test_continuity_reporting_keeps_gaps_and_single_samples_separate():
@@ -167,10 +170,11 @@ def test_report_accounts_for_all_samples_and_validates_released_pose_errors():
         assert sum(case["clearance_failures_by_body"].values()) == case["reasons"].get("clearance", 0)
         if case["feasible_samples"]:
             assert case["minimum_accepted_clearance_m"] >= cfg["clearance_margin_m"]["value"]
-            assert case["largest_joint_step_deg"] <= cfg["maximum_joint_step_deg"]["value"]
+            assert case["peak_velocity_fraction"] <= cfg["velocity_margin"]["value"]
     lower, upper = np.rad2deg(load_kuka().position_limits_rad).T
     joint_margin = cfg["joint_margin_deg"]["value"]
-    assert len(report["sensitivity"]) == 21
+    assert len(report["sensitivity"]) == 25
+    assert sum(case["roller_speed_m_s"] == default["roller_speed_m_s"] for case in report["sensitivity"]) == 21
     for case in report["sensitivity"]:
         assert case["uninterrupted_segment_count"] == len(case["segment_lengths_m"])
         assert case["total_sampled_segment_length_m"] == fsum(case["segment_lengths_m"])
@@ -239,11 +243,10 @@ def test_sweep_distances_longest_runs_and_csv_match_report():
     report = json.loads((data / "roller_check.json").read_text(encoding="utf-8"))
     sweep = base_distance_cases(report)
     assert [case["wall_distance_m"] for case in sweep] == [i / 100 for i in range(80, 161, 5)]
-    qualifying = [case for case in sweep
-                  if all(run["segment_count"] == 1 for run in case["longest_segments_by_stroke"])]
-    assert first_single_segment_case(report) == min(
-        qualifying, key=lambda case: case["wall_distance_m"], default=None
-    )
+    qualifying = [case["wall_distance_m"] for case in sweep
+                  if case["feasible_samples"] == case["sample_count"]
+                  and all(run["segment_count"] == 1 for run in case["longest_segments_by_stroke"])]
+    assert [d for group in complete_distance_groups(report) for d in group] == qualifying
     default = report["default"]
     for stroke, longest in zip(default["strokes"], default["longest_segments_by_stroke"], strict=True):
         np.testing.assert_allclose(longest["length_m"], max(segment["length_m"] for segment in stroke["segments"]),
@@ -252,7 +255,8 @@ def test_sweep_distances_longest_runs_and_csv_match_report():
         rows = list(csv.DictReader(stream))
     assert len(rows) == len(report["sensitivity"])
     for row, case in zip(rows, report["sensitivity"], strict=True):
-        for field in ("wall_distance_m", "feasible_share", "continuous_paintable_length_m"):
+        for field in ("wall_distance_m", "feasible_share", "continuous_paintable_length_m", "roller_speed_m_s",
+                      "peak_velocity_fraction", "minimum_abs_a5_deg", "largest_joint_step_deg", "steps_over_reference"):
             assert float(row[field]) == case[field]
         assert int(row["uninterrupted_segment_count"]) == case["uninterrupted_segment_count"]
         for index, run in enumerate(case["longest_segments_by_stroke"], start=1):
@@ -291,3 +295,116 @@ def test_public_result_claims_match_generated_reports_and_contribution_is_empty(
     assert _block(page, BASELINE_MARKERS) == html.escape(baseline_caption(archived))
     contribution = readme.split("## My contribution", 1)[1].split("\n## ", 1)[0]
     assert contribution.strip() == "<!-- MASOUD: write this section yourself -->"
+
+
+def test_velocity_budget_depends_on_joint_speed_and_spacing_without_a_step_gate():
+    cfg = settings()
+    assert cfg["velocity_margin"] == .8 and cfg["roller_speed_m_s"] == .25
+    assert cfg["sample_spacing_m"] == .02 and cfg["diagnostic_joint_step_deg"] == 5
+    limits = np.array([j.velocity_rad_s for j in load_kuka().joints])
+    np.testing.assert_allclose(velocity_fractions(np.deg2rad(np.full(6, -12.)), cfg),
+                               np.deg2rad(12.) / .08 / limits, atol=1e-14, rtol=0)
+
+    def accepted(joint, degrees, **overrides):
+        q = np.zeros(6)
+        q[joint] = np.deg2rad(degrees)
+        rungs = [[SimpleNamespace(joints=pose)] for pose in (np.zeros(6), q)]
+        return 1 in select_continuous_path(rungs, dict(cfg, **overrides))
+
+    assert not accepted(0, 12.)  # 150 deg/s is above 80% of A1's limit.
+    assert accepted(3, 12.)  # Same interval on the faster wrist axis.
+    assert accepted(0, 12., roller_speed_m_s=.15)
+    assert accepted(0, 12., sample_spacing_m=.04)
+    assert not accepted(0, 4., roller_speed_m_s=1.)
+    assert accepted(3, 12., diagnostic_joint_step_deg=1.)
+    for axis, limit in enumerate(limits):
+        boundary = np.rad2deg(limit * cfg["velocity_margin"] * .08)
+        assert accepted(axis, boundary - 1e-6)
+        assert not accepted(axis, boundary + 1e-6)
+
+
+def test_summary_separates_isolated_distances_ranges_and_partial_strokes():
+    def case(d, full):
+        return dict(wall_distance_m=d, tool_length_m=.3, tool_bracket_offset_m=.1, roller_speed_m_s=.25,
+                    feasible_samples=544 if full else 543, sample_count=544,
+                    longest_segments_by_stroke=[{"segment_count": 1}] * 4)
+
+    report = {"default": case(1., False), "sensitivity": [case(1.15, False), case(1.2, True), case(1.25, False)]}
+    assert complete_distance_groups(report) == [[1.2]]
+    assert "isolated" in distance_summary(report)
+    report["sensitivity"].extend([case(1.3, True), case(1.35, True)])
+    assert complete_distance_groups(report) == [[1.2], [1.3, 1.35]]
+    assert "1.20 m, 1.30–1.35 m" in distance_summary(report)
+    report["sensitivity"] = [case(1.15, False)]
+    assert "no tested" in distance_summary(report)
+
+
+def test_speed_study_uses_longest_total_then_velocity_headroom():
+    report = json.loads((ROOT / "docs/data/v1_1/roller_check.json").read_text(encoding="utf-8"))
+    best = min(base_distance_cases(report), key=lambda c: (
+        -c["continuous_paintable_length_m"], c["peak_velocity_fraction"], c["wall_distance_m"]
+    ))
+    assert report["best_wall_distance_m"] == best["wall_distance_m"]
+    assert [(c["wall_distance_m"], c["roller_speed_m_s"]) for c in speed_cases(report)] == [
+        (d, speed) for d in sorted({1., best["wall_distance_m"]}) for speed in (.15, .25, .40)
+    ]
+    assert any(case["largest_joint_step_deg"] > settings()["diagnostic_joint_step_deg"]
+               for case in report["sensitivity"])
+    assert "wrist" in render_summary(report) and "singularity" in render_summary(report)
+
+
+def test_velocity_csv_and_peak_locations_for_every_case():
+    folder = ROOT / "docs/data/v1_1"
+    report = json.loads((folder / "roller_check.json").read_text(encoding="utf-8"))
+    limits = [joint.velocity_rad_s for joint in load_kuka().joints]
+    assert report["velocity_limits_rad_s"] == limits
+    with (folder / "stroke_velocities.csv").open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == len(report["sensitivity"]) * 4 * 6
+    records = iter(rows)
+    for case in report["sensitivity"]:
+        peaks = []
+        samples = samples_by_stroke(dict(settings(), wall_y_m=case["wall_distance_m"]))
+        for index, (diag, path) in enumerate(zip(case["velocity_by_stroke"], samples, strict=True), 1):
+            assert diag["x_m"] == path[0, 0]
+            assert diag["minimum_abs_a5_z_m"] == path[diag["minimum_abs_a5_sample"] - 1, 2]
+            for joint, limit in enumerate(limits, 1):
+                row = next(records)
+                for key in ("wall_distance_m", "tool_length_m", "tool_bracket_offset_m", "roller_speed_m_s"):
+                    assert float(row[key]) == case[key]
+                for key in ("x_m", "minimum_abs_a5_deg", "minimum_abs_a5_sample", "minimum_abs_a5_z_m"):
+                    assert float(row[key]) == diag[key]
+                assert int(row["stroke"]) == index and row["joint"] == f"A{joint}"
+                assert float(row["limit_rad_s"]) == limit
+                peak = diag["peak_velocity_by_joint"][row["joint"]]
+                assert float(row["peak_velocity_fraction"]) == peak["fraction"]
+                peaks.append(peak["fraction"])
+                assert peak["to_sample"] == peak["from_sample"] + 1
+                for end in ("from", "to"):
+                    assert float(row[end + "_z_m"]) == peak[end + "_z_m"]
+                    assert int(row[end + "_sample"]) == peak[end + "_sample"]
+                    assert peak[end + "_z_m"] == path[peak[end + "_sample"] - 1, 2]
+        assert case["peak_velocity_fraction"] == max(peaks)
+        assert case["minimum_abs_a5_deg"] == min(d["minimum_abs_a5_deg"] for d in case["velocity_by_stroke"])
+
+
+def test_default_peak_fractions_recomputed_from_exported_kuka_positions():
+    report = json.loads((ROOT / "docs/data/v1_1/roller_check.json").read_text(encoding="utf-8"))
+    default = report["default"]
+    limits = np.rad2deg(report["velocity_limits_rad_s"])
+    for stroke, diag in zip(default["strokes"], default["velocity_by_stroke"], strict=True):
+        assert all(stroke[key] == value for key, value in diag.items())
+        angles = {i: row["solution"]["joints_kuka_deg"] for i, row in enumerate(stroke["rows"], 1)
+                  if row["solution"]}
+        assert abs(angles[diag["minimum_abs_a5_sample"]][4]) == min(abs(q[4]) for q in angles.values())
+        starts = [i for i in angles if i + 1 in angles]
+        delta = np.array([np.subtract(angles[i + 1], angles[i]) for i in starts])
+        steps = np.abs((delta + 180.) % 360. - 180.)
+        rates = steps * default["roller_speed_m_s"] / settings()["sample_spacing_m"] / limits
+        assert np.all(rates <= settings()["velocity_margin"])
+        assert diag["steps_over_reference"] == np.count_nonzero(steps.max(axis=1) > settings()["diagnostic_joint_step_deg"])
+        for axis in range(6):
+            peak = diag["peak_velocity_by_joint"][f"A{axis + 1}"]
+            np.testing.assert_allclose(peak["fraction"], rates[:, axis].max(), atol=1e-12, rtol=0)
+            np.testing.assert_allclose(peak["fraction"], rates[starts.index(peak["from_sample"]), axis],
+                                       atol=1e-12, rtol=0)

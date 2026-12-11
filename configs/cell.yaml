@@ -58,9 +58,18 @@ solution_dedup_deg:
 clearance_margin_m:
   value: 0.02
   source: "assumed: Option B clearance gate"
-maximum_joint_step_deg:
+roller_speed_m_s:
+  value: 0.25
+  source: "assumed: typical manual roller speed; not from coursework"
+velocity_margin:
+  value: 0.8
+  source: "assumed: use at most 80% of each vendored KUKA joint velocity limit"
+sensitivity_roller_speeds_m_s:
+  value: [0.15,0.25,0.40]
+  source: "assumed: owner-requested roller speed sensitivity cases"
+diagnostic_joint_step_deg:
   value: 5
-  source: "assumed: Option B adjacent-sample continuity gate"
+  source: "assumed: historical Option B step reference for diagnostics only"
 position_tolerance_m:
   value: 0.000001
   source: "assumed: Option B numerical IK gate"

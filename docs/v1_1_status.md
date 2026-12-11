@@ -19,7 +19,8 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 | --- | --- | --- |
 | Full-pose IK | PASS | Worst position error 1.80e-15 m and orientation error 1.78e-15 rad. |
 | Joint margin | PASS | Smallest accepted margin 5.017°. Gate 5°. |
-| Clearance and continuity | PASS | 462/544 feasible. 32 joint-limit, 44 clearance, 6 continuity and 0 no-IK failures. Minimum accepted clearance 0.020 m. Largest accepted joint step 3.01°. 14 uninterrupted sampled segments. |
+| Clearance and counts | PASS | 468/544 feasible. 32 joint-limit, 44 clearance, 0 continuity and 0 no-IK failures. Minimum accepted clearance 0.020 m. Largest accepted joint step 6.79°. 8 uninterrupted sampled segments. |
+| Sampled joint velocities | PASS | Highest accepted fraction across all cases 37.71%. Gate 80% per joint. Step size is diagnostic only. |
 | Per-body reporting | PASS | Clearance failures in every case are accounted for by the closest body on the best rejected pose. |
 <!-- END B2 GATES -->
 
@@ -28,55 +29,80 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 | Geometric consistency | PASS | At nominal contact with the arm omitted, the shaft has positive wall clearance. The roller has a floor gap and no wall-clearance constraint. |
 | Out-of-reach case | PASS | All 544 targets at a wall distance of 4.0 m are infeasible. |
 | Generated results and contribution | PASS | README, site, and status results match the generated report. The contribution section contains only the owner placeholder. |
-| Full tests | PASS | 63 passed locally on Windows Python 3.12. All seven earlier cases reproduced exactly. The archived audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
-| CI | PASS | [Python 3.11 and 3.12 on the base-distance sweep changes](https://github.com/Masoudzavi/robotic-wall-painting-simulator/actions/runs/48401957845). |
+| Full tests | PASS | 68 passed locally on Windows Python 3.12. All 21 nominal cases retained the same IK solve counts, joint-limit failures and per-body clearance failures as a5556e9. The archived audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
+
+[PR #4 checks for Python 3.11 and 3.12](https://github.com/Masoudzavi/robotic-wall-painting-simulator/pull/4/checks) show the status of the latest revision. The sweep runs locally. CI tests the published data and regenerates the archived coursework and gallery examples.
 
 ## Assumptions and sources
 
 - The [cell configuration](../configs/cell.yaml) records each parameter and its source. The wall plane and extent come from the coursework precision points and study width. The 0.10 m lower edge and floor at the base plane are modelling choices.
 - The 0.300 m tool offset is a hypothesis based on the difference between the two recorded DH offsets. The 0.20 m roller width, 0.025 m roller radius, and link and shaft capsule radii are assumptions. The shaft ends short of the roller axis. A box with an assumed square cross-section bridges that span. Its side is set equal to the modelled roller radius. No bracket dimensions are available from the coursework. The roller cylinder is included in floor clearance. The anchored base is excluded.
-- The sample spacing, tilt sweep, seed count, deduplication, 5° joint margin, 20 mm clearance, and 5° maximum step are study choices recorded in the configuration.
-- The position limits are from the pinned KUKA model. The link meshes and physical controller are outside the study. The checker uses the roller contact frame to keep the axis horizontal and allows the flange-to-roller line to tilt about the axis.
+- The sample spacing, tilt sweep, seed count, deduplication, 5° joint margin, 20 mm clearance, and historical 5° step diagnostic are study choices recorded in the configuration.
+- The roller speed and velocity margin are assumptions in the cell configuration. The step reference no longer rejects transitions. The checker uses the shortest angular difference between adjacent samples within each accepted run. It does not plan multi-turn joint travel, speed changes, or motion across gaps.
+- The position and velocity limits come from the [pinned KUKA model](../third_party/kuka/kr20_r3100_macro.xacro). The link meshes and physical controller are outside the study. The checker uses the roller contact frame to keep the axis horizontal and allows the flange-to-roller line to tilt about the axis.
 - The numerical geometry supplies starting poses for SciPy least squares. The planar wrist-centre construction and the joint bounds classify targets and tilts for which no in-range pose is possible.
 
 ## Soft results
 
 <!-- BEGIN B2 CASES -->
-| Wall distance | Tool length | Shaft setback | Feasible share | Segments | Continuous paintable length | Joint limits | Continuity | No IK | Clearance by body |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1.00 m | 0.30 m | 0.10 m | 462/544 | 14 | 8.08 m | 32 | 6 | 0 | tool_bracket (44) |
-| 1.00 m | 0.20 m | 0.10 m | 508/544 | 12 | 8.52 m | 8 | 6 | 0 | tool_bracket (22) |
-| 1.00 m | 0.40 m | 0.10 m | 398/544 | 18 | 7.40 m | 42 | 8 | 0 | A2_to_A3 (38), A4_to_A5 (10), tool_bracket (48) |
-| 0.80 m | 0.30 m | 0.10 m | 310/544 | 6 | 6.08 m | 92 | 0 | 0 | A2_to_A3 (104), A4_to_A5 (5), A5_to_A6 (2), tool_bracket (31) |
-| 0.85 m | 0.30 m | 0.10 m | 343/544 | 14 | 6.56 m | 76 | 5 | 0 | A2_to_A3 (76), tool_bracket (44) |
-| 0.90 m | 0.30 m | 0.10 m | 385/544 | 11 | 7.20 m | 70 | 4 | 0 | A2_to_A3 (47), tool_bracket (38) |
-| 0.95 m | 0.30 m | 0.10 m | 421/544 | 19 | 7.64 m | 46 | 12 | 0 | A2_to_A3 (13), tool_bracket (52) |
-| 1.05 m | 0.30 m | 0.10 m | 486/544 | 14 | 8.36 m | 12 | 6 | 0 | tool_bracket (40) |
-| 1.10 m | 0.30 m | 0.10 m | 516/544 | 14 | 8.56 m | 0 | 8 | 0 | tool_bracket (20) |
-| 1.15 m | 0.30 m | 0.10 m | 536/544 | 12 | 9.36 m | 0 | 8 | 0 | None |
-| 1.20 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
-| 1.25 m | 0.30 m | 0.10 m | 542/544 | 6 | 9.70 m | 0 | 2 | 0 | None |
-| 1.30 m | 0.30 m | 0.10 m | 542/544 | 6 | 9.40 m | 0 | 2 | 0 | None |
-| 1.35 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.54 m | 0 | 2 | 0 | None |
-| 1.40 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.52 m | 0 | 2 | 0 | None |
-| 1.45 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.56 m | 0 | 2 | 0 | None |
-| 1.50 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.48 m | 0 | 2 | 0 | None |
-| 1.55 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.44 m | 0 | 2 | 0 | None |
-| 1.60 m | 0.30 m | 0.10 m | 542/544 | 6 | 8.52 m | 0 | 2 | 0 | None |
-| 1.00 m | 0.30 m | 0.05 m | 462/544 | 14 | 8.08 m | 32 | 6 | 0 | tool_bracket (20), tool_shaft (24) |
-| 1.00 m | 0.30 m | 0.15 m | 462/544 | 14 | 8.08 m | 32 | 6 | 0 | tool_bracket (44) |
+| Speed | Wall distance | Tool length | Shaft setback | Feasible share | Segments | Continuous paintable length | Joint limits | Continuity | No IK | Clearance by body |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.25 m/s | 1.00 m | 0.30 m | 0.10 m | 468/544 | 8 | 8.08 m | 32 | 0 | 0 | tool_bracket (44) |
+| 0.25 m/s | 1.00 m | 0.20 m | 0.10 m | 512/544 | 8 | 8.52 m | 8 | 2 | 0 | tool_bracket (22) |
+| 0.25 m/s | 1.00 m | 0.40 m | 0.10 m | 406/544 | 10 | 7.40 m | 42 | 0 | 0 | A2_to_A3 (38), A4_to_A5 (10), tool_bracket (48) |
+| 0.25 m/s | 0.80 m | 0.30 m | 0.10 m | 310/544 | 6 | 6.08 m | 92 | 0 | 0 | A2_to_A3 (104), A4_to_A5 (5), A5_to_A6 (2), tool_bracket (31) |
+| 0.25 m/s | 0.85 m | 0.30 m | 0.10 m | 348/544 | 9 | 6.56 m | 76 | 0 | 0 | A2_to_A3 (76), tool_bracket (44) |
+| 0.25 m/s | 0.90 m | 0.30 m | 0.10 m | 389/544 | 7 | 7.20 m | 70 | 0 | 0 | A2_to_A3 (47), tool_bracket (38) |
+| 0.25 m/s | 0.95 m | 0.30 m | 0.10 m | 433/544 | 8 | 7.64 m | 46 | 0 | 0 | A2_to_A3 (13), tool_bracket (52) |
+| 0.25 m/s | 1.05 m | 0.30 m | 0.10 m | 492/544 | 8 | 8.36 m | 12 | 0 | 0 | tool_bracket (40) |
+| 0.25 m/s | 1.10 m | 0.30 m | 0.10 m | 522/544 | 8 | 8.64 m | 0 | 2 | 0 | tool_bracket (20) |
+| 0.25 m/s | 1.15 m | 0.30 m | 0.10 m | 542/544 | 6 | 9.80 m | 0 | 2 | 0 | None |
+| 0.25 m/s | 1.20 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.25 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.30 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.35 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.40 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.45 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.50 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.55 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.60 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.25 m/s | 1.00 m | 0.30 m | 0.05 m | 468/544 | 8 | 8.08 m | 32 | 0 | 0 | tool_bracket (20), tool_shaft (24) |
+| 0.25 m/s | 1.00 m | 0.30 m | 0.15 m | 468/544 | 8 | 8.08 m | 32 | 0 | 0 | tool_bracket (44) |
+| 0.15 m/s | 1.00 m | 0.30 m | 0.10 m | 468/544 | 8 | 8.08 m | 32 | 0 | 0 | tool_bracket (44) |
+| 0.40 m/s | 1.00 m | 0.30 m | 0.10 m | 468/544 | 8 | 8.08 m | 32 | 0 | 0 | tool_bracket (44) |
+| 0.15 m/s | 1.40 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+| 0.40 m/s | 1.40 m | 0.30 m | 0.10 m | 544/544 | 4 | 10.80 m | 0 | 0 | 0 | None |
+
+### Joint peaks at 0.25 m/s
+
+For each 20 mm interval, the checker divides the absolute wrapped joint displacement by the travel time (spacing divided by roller speed). Each average rate must stay within 80% of that joint’s KUKA limit. Peak fractions use the full limits and include only accepted intervals. This check does not bound instantaneous speed or acceleration between samples.
+
+Each joint column gives its peak fraction and the corresponding start and end heights in metres.
+
+| Distance (m) | Stroke X (m) | Min \|A5\| and Z | A1 | A2 | A3 | A4 | A5 | A6 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.00 | -0.30 | 29.50° at 0.74 m | 3.7% at 0.24→0.26 | 22.5% at 0.40→0.42 | 10.7% at 2.78→2.80 | 5.4% at 0.74→0.76 | 22.3% at 0.12→0.14 | 3.6% at 0.74→0.76 |
+| 1.00 | -0.10 | 23.43° at 0.82 m | 1.5% at 0.26→0.24 | 22.8% at 0.34→0.32 | 10.7% at 2.80→2.78 | 1.9% at 0.84→0.82 | 23.6% at 0.14→0.12 | 1.2% at 0.84→0.82 |
+| 1.00 | +0.10 | 23.43° at 0.82 m | 1.5% at 0.24→0.26 | 22.8% at 0.32→0.34 | 10.7% at 2.78→2.80 | 1.9% at 0.82→0.84 | 23.6% at 0.12→0.14 | 1.2% at 0.82→0.84 |
+| 1.00 | +0.30 | 29.50° at 0.74 m | 3.7% at 0.26→0.24 | 22.5% at 0.42→0.40 | 10.7% at 2.80→2.78 | 5.4% at 0.76→0.74 | 22.3% at 0.14→0.12 | 3.6% at 0.76→0.74 |
+| 1.40 | -0.30 | 17.92° at 1.42 m | 0.0% at 0.10→0.12 | 12.4% at 0.26→0.28 | 10.1% at 2.78→2.80 | 8.1% at 1.32→1.34 | 4.7% at 0.42→0.44 | 4.9% at 1.32→1.34 |
+| 1.40 | -0.10 | 6.16° at 1.76 m | 0.1% at 0.14→0.12 | 13.2% at 0.36→0.34 | 9.5% at 2.80→2.78 | 20.5% at 1.76→1.74 | 21.1% at 0.14→0.12 | 11.8% at 1.76→1.74 |
+| 1.40 | +0.10 | 6.16° at 1.76 m | 0.1% at 0.12→0.14 | 13.2% at 0.34→0.36 | 9.5% at 2.78→2.80 | 20.5% at 1.74→1.76 | 21.1% at 0.12→0.14 | 11.8% at 1.74→1.76 |
+| 1.40 | +0.30 | 17.92° at 1.42 m | 0.0% at 2.80→2.78 | 12.4% at 0.28→0.26 | 10.1% at 2.80→2.78 | 8.1% at 1.34→1.32 | 4.7% at 0.44→0.42 | 4.9% at 1.34→1.32 |
 <!-- END B2 CASES -->
 
 The first B2 run reported 0% feasibility because the shaft capsule reached the roller axis. The axis was 25 mm from the wall at contact and the capsule radius was 50 mm, so the model forced a −25 mm gap and produced 512 clearance rejections. The shaft now ends at a sourced, assumed bracket setback, and the separate roller cylinder contributes to floor clearance while allowing wall contact. The nominal-contact regression checks the shaft with the arm omitted and fails if the old capsule is restored. The report names each body's wall and floor gap and the closest body and plane, so a future clearance artifact can be traced to its geometry.
 
 [Computed poses and case results](data/v1_1/roller_check.json) · [Sensitivity CSV](data/v1_1/sensitivity.csv) · [Base-distance sweep plot](media/v1_1/base_distance_sweep.png)
 
+[Per-stroke velocity diagnostics](data/v1_1/stroke_velocities.csv) list the minimum absolute A5 angle and its height, then each joint's highest required rate divided by its full model limit. The two endpoints identify the interval in travel order. Indices start at one. Only adjacent accepted samples count, and the first occurrence breaks ties. A blank peak means there is no connected pair.
+
 Each sensitivity row reports continuous paintable length as the sum of the longest accepted run on each stroke. The CSV includes every tested distance and the endpoints in Z of each longest run. Their lengths come from the sampled endpoints. The geometry assumptions and sampled limits also apply to the sweep.
 
 ## Uninterrupted stroke segments and break locations
 
 <!-- BEGIN B2 CONTINUITY -->
-Reviewed 33d3ae8 has 18 uninterrupted sampled segments spanning 9.68 m in total and 10 continuity breaks. Bracket included has 14 uninterrupted sampled segments spanning 8.96 m in total and 6 continuity breaks.
+Reviewed 33d3ae8 — 18 uninterrupted sampled segments spanning 9.68 m in total and 10 continuity breaks. Current study — 8 uninterrupted sampled segments spanning 9.20 m in total and 0 continuity breaks.
 
 | Study | Stroke | X (m) | Segment lengths (m) | Breaks (sample and Z in m) |
 | --- | --- | --- | --- | --- |
@@ -84,10 +110,10 @@ Reviewed 33d3ae8 has 18 uninterrupted sampled segments spanning 9.68 m in total 
 | Reviewed 33d3ae8 | 2 | -0.10 | 2.08, 0.08, 0.06, 0.04, 0.04 | 124 at z=0.34, 129 at z=0.24, 133 at z=0.16 |
 | Reviewed 33d3ae8 | 3 | 0.10 | 0.06, 0.04, 0.06, 0.06, 2.08 | 5 at z=0.18, 9 at z=0.26, 14 at z=0.36 |
 | Reviewed 33d3ae8 | 4 | 0.30 | 2.18, 0.20, 0.12, 0.04 | 125 at z=0.32, 133 at z=0.16 |
-| Bracket included | 1 | -0.30 | 0.12, 0.16, 2.06 | 8 at z=0.24 |
-| Bracket included | 2 | -0.10 | 1.98, 0.08, 0.04, 0.04 | 129 at z=0.24, 133 at z=0.16 |
-| Bracket included | 3 | 0.10 | 0.06, 0.04, 0.06, 1.98 | 5 at z=0.18, 9 at z=0.26 |
-| Bracket included | 4 | 0.30 | 2.06, 0.16, 0.12 | 129 at z=0.24 |
+| Current study | 1 | -0.30 | 0.32, 2.06 | None |
+| Current study | 2 | -0.10 | 1.98, 0.24 | None |
+| Current study | 3 | 0.10 | 0.24, 1.98 | None |
+| Current study | 4 | 0.30 | 2.06, 0.32 | None |
 
 All break locations are at the default wall plane. Sample numbers follow each stroke's travel direction and start at one. Segment length is the distance between its first and last accepted samples. No motion is inferred across gaps.
 <!-- END B2 CONTINUITY -->

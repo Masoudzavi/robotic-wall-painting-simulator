@@ -12,7 +12,9 @@ from pathlib import Path
 
 import numpy as np
 
-from wall_painting.check.roller_task import check_stroke_variants, describe_stroke_runs, load_config, samples_by_stroke
+from wall_painting.check.roller_task import (
+    check_stroke_variants, describe_stroke_runs, joint_velocity_limits, load_config, samples_by_stroke,
+)
 from wall_painting.model.kuka import load_kuka
 
 
@@ -29,9 +31,17 @@ def run_cases(config, workers):
     cases.extend((y, item, bracket) for item in settings["sensitivity_tool_lengths_m"])
     cases.extend((item, length, bracket) for item in settings["sensitivity_wall_distances_m"] if item != y)
     cases.extend((y, length, item) for item in settings["sensitivity_tool_bracket_offsets_m"] if item != bracket)
+    speed = settings["roller_speed_m_s"]
+    cases = [(*case, speed) for case in cases]
+    # The best distance is unknown until the nominal sweep finishes. Evaluate
+    # alternate speeds on the same IK candidates and retain the two study sites.
+    cases.extend((distance, length, bracket, variant)
+                 for distance in settings["sensitivity_wall_distances_m"]
+                 for variant in settings["sensitivity_roller_speeds_m_s"] if variant != speed)
     settings_by_case = [
-        dict(settings, wall_y_m=y_case, tool_length_m=length_case, tool_bracket_offset_m=bracket_case)
-        for y_case, length_case, bracket_case in cases
+        dict(settings, wall_y_m=y_case, tool_length_m=length_case, tool_bracket_offset_m=bracket_case,
+             roller_speed_m_s=case_speed)
+        for y_case, length_case, bracket_case, case_speed in cases
     ]
     groups = defaultdict(list)
     for index, (case, variant) in enumerate(zip(cases, settings_by_case, strict=True)):
@@ -50,8 +60,8 @@ def run_cases(config, workers):
             for index, stroke in zip(indices, variants, strict=True):
                 by_case[index].append(stroke)
                 if len(by_case[index]) == stroke_count:
-                    wall, tool, setback = cases[index]
-                    print(f"Completed wall {wall:.2f} m, tool {tool:.2f} m, setback {setback:.2f} m",
+                    wall, tool, setback, rate = cases[index]
+                    print(f"Completed wall {wall:.2f} m, tool {tool:.2f} m, setback {setback:.2f} m, speed {rate:.2f} m/s",
                           file=sys.stderr, flush=True)
 
     if workers == 1:
@@ -63,15 +73,32 @@ def run_cases(config, workers):
         summarize(*case, group_strokes)
         for case, group_strokes in zip(cases, by_case, strict=True)
     ]
-    primary, *sensitivity = reports
+    nominal = [case for case in reports if case["roller_speed_m_s"] == speed]
+    sweep = [case for case in nominal if case["tool_length_m"] == length
+             and case["tool_bracket_offset_m"] == bracket]
+    best = best_distance_case(sweep)
+    sites = {y, best["wall_distance_m"]}
+    retained = nominal + [case for case in reports if case["roller_speed_m_s"] != speed
+                          and case["wall_distance_m"] in sites]
     return {
         "config": config,
-        "default": primary,
+        "velocity_limits_rad_s": joint_velocity_limits().tolist(),
+        "best_wall_distance_m": best["wall_distance_m"],
+        "default": nominal[0],
         "sensitivity": [
             {key: value for key, value in item.items() if key != "strokes"}
-            for item in [primary, *sensitivity]
+            for item in retained
         ],
     }
+
+
+def best_distance_case(sweep):
+    """Prefer longest runs, then most velocity headroom, then shortest distance."""
+    return min(sweep, key=lambda case: (
+        -case["continuous_paintable_length_m"],
+        case["peak_velocity_fraction"] if case["peak_velocity_fraction"] is not None else float("inf"),
+        case["wall_distance_m"],
+    ))
 
 
 def reviewed_continuity() -> dict:
@@ -140,7 +167,7 @@ def longest_run(stroke):
     }
 
 
-def summarize(wall_y, tool_length, bracket_offset, strokes):
+def summarize(wall_y, tool_length, bracket_offset, speed, strokes):
     rows = [row for stroke in strokes for row in stroke["rows"]]
     counts = Counter(row["reason"] for row in rows)
     accepted = [row["solution"] for row in rows if row["solution"]]
@@ -161,6 +188,18 @@ def summarize(wall_y, tool_length, bracket_offset, strokes):
     steps = [stroke["max_joint_step_deg"] for stroke in strokes if stroke["max_joint_step_deg"] is not None]
     return {
         "wall_distance_m": wall_y,
+        "roller_speed_m_s": speed,
+        "velocity_by_stroke": [
+            {key: stroke[key] for key in ("x_m", "minimum_abs_a5_deg", "minimum_abs_a5_sample",
+                                          "minimum_abs_a5_z_m", "peak_velocity_by_joint",
+                                          "steps_over_reference", "max_joint_step_deg")}
+            for stroke in strokes
+        ],
+        "peak_velocity_fraction": max(
+            (peak["fraction"] for stroke in strokes
+             for peak in stroke["peak_velocity_by_joint"].values() if peak is not None), default=None
+        ),
+        "steps_over_reference": sum(stroke["steps_over_reference"] for stroke in strokes),
         "tool_length_m": tool_length,
         "tool_bracket_offset_m": bracket_offset,
         "sample_count": len(rows),
@@ -186,6 +225,25 @@ def summarize(wall_y, tool_length, bracket_offset, strokes):
     }
 
 
+def write_velocity_csv(report):
+    """One row per case, stroke and joint. Blank fields mean no accepted interval."""
+    with (DATA_DIR / "stroke_velocities.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        dimensions = ("wall_distance_m", "tool_length_m", "tool_bracket_offset_m", "roller_speed_m_s")
+        wrist = ("x_m", "minimum_abs_a5_deg", "minimum_abs_a5_sample", "minimum_abs_a5_z_m")
+        interval = ("fraction", "from_sample", "to_sample", "from_z_m", "to_z_m")
+        writer.writerow([*dimensions, "stroke", *wrist, "joint", "limit_rad_s",
+                         "peak_velocity_fraction", *interval[1:]])
+        for case in report["sensitivity"]:
+            for index, stroke in enumerate(case["velocity_by_stroke"], 1):
+                for axis, limit in enumerate(report["velocity_limits_rad_s"], 1):
+                    name = f"A{axis}"
+                    peak = stroke["peak_velocity_by_joint"][name] or {}
+                    writer.writerow([*(case[key] for key in dimensions), index,
+                                     *(stroke[key] for key in wrist), name, limit,
+                                     *(peak.get(key) for key in interval)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=1)
@@ -197,7 +255,7 @@ def main():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     archived = reviewed_continuity()
     report = json.loads(args.from_report.read_text(encoding="utf-8")) if args.from_report else run_cases(config, args.workers)
-    if report["config"] != config:
+    if report["config"] != config or report["velocity_limits_rad_s"] != joint_velocity_limits().tolist():
         raise ValueError("The study report does not match the current configuration")
     # Normalize derived totals when rendering a retained report from another Python version.
     if args.from_report:
@@ -209,9 +267,12 @@ def main():
     media_dir.mkdir(parents=True, exist_ok=True)
     write_json(DATA_DIR / "roller_check.json", report)
     write_continuity_csvs(report)
+    write_velocity_csv(report)
     with (DATA_DIR / "sensitivity.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
-        fields = ["wall_distance_m", "tool_length_m", "tool_bracket_offset_m", "feasible_samples",
+        fields = ["wall_distance_m", "tool_length_m", "tool_bracket_offset_m", "roller_speed_m_s",
+                  "peak_velocity_fraction", "minimum_abs_a5_deg", "largest_joint_step_deg",
+                  "steps_over_reference", "feasible_samples",
                   "sample_count", "feasible_share", "uninterrupted_segment_count",
                   "total_sampled_segment_length_m", "continuous_paintable_length_m"]
         stroke_count = len(report["default"]["longest_segments_by_stroke"])

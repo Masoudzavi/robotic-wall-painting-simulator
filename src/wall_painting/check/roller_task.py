@@ -270,8 +270,21 @@ def contact_candidates(contact: np.ndarray, settings: dict, rng: np.random.Gener
     return _check_clearance(_solve_contact(contact, settings, rng), settings)
 
 
-def select_continuous_path(rungs: list[list[Candidate]], maximum_step_rad: float) -> dict[int, Candidate]:
-    """Solve each stroke's connected runs. Infeasible or disconnected samples break a run."""
+def joint_velocity_limits() -> np.ndarray:
+    """Vendored KUKA A1 through A6 limits in radians per second."""
+    return np.array([joint.velocity_rad_s for joint in load_kuka().joints])
+
+
+def velocity_fractions(delta_rad: np.ndarray, settings: dict) -> np.ndarray:
+    """Absolute interval-average rates divided by the unscaled joint limits."""
+    speed, spacing = settings["roller_speed_m_s"], settings["sample_spacing_m"]
+    if not (speed > 0 and spacing > 0 and 0 < settings["velocity_margin"] <= 1):
+        raise ValueError("Require positive speed and spacing and a velocity margin in (0, 1]")
+    return np.abs(wrapped_joint_delta(delta_rad)) / spacing * speed / joint_velocity_limits()
+
+
+def select_continuous_path(rungs: list[list[Candidate]], settings: dict) -> dict[int, Candidate]:
+    """Minimize squared motion over edges satisfying every joint's speed budget."""
     selected = {}
     blocks = []
     costs = None
@@ -287,8 +300,10 @@ def select_continuous_path(rungs: list[list[Candidate]], maximum_step_rad: float
         before = blocks[-1][1]
         previous_angles = np.stack([candidate.joints for candidate in before])
         current_angles = np.stack([candidate.joints for candidate in candidates])
-        changes = np.abs(wrapped_joint_delta(current_angles[None, :, :] - previous_angles[:, None, :]))
-        edges = np.where(np.max(changes, axis=2) <= maximum_step_rad,
+        delta = current_angles[None, :, :] - previous_angles[:, None, :]
+        allowed = np.all(velocity_fractions(delta, settings) <= settings["velocity_margin"], axis=2)
+        changes = wrapped_joint_delta(delta)
+        edges = np.where(allowed,
                          np.sum(changes**2, axis=2) + costs[:, None], np.inf)
         parent = np.argmin(edges, axis=0)
         costs_next = edges[parent, np.arange(len(candidates))]
@@ -341,7 +356,7 @@ def check_stroke(task) -> dict:
 
 
 def check_stroke_variants(task) -> list[dict]:
-    """Reuse identical IK results across cases differing only in bracket length."""
+    """Reuse identical IK results across cases differing only in bracket length or speed."""
     variants, samples, seed = task
     rng = np.random.default_rng(seed)
     solutions = [_solve_contact(sample, variants[0], rng) for sample in samples]
@@ -352,8 +367,7 @@ def check_stroke_variants(task) -> list[dict]:
 
 
 def _summarize_stroke(settings, samples, studied) -> dict:
-    step = np.deg2rad(settings["maximum_joint_step_deg"])
-    selected = select_continuous_path([entry[0] for entry in studied], step)
+    selected = select_continuous_path([entry[0] for entry in studied], settings)
     rows = []
     for index, (sample, (candidates, rejected, reason, solve_count)) in enumerate(zip(samples, studied, strict=True)):
         solution = selected.get(index)
@@ -365,15 +379,36 @@ def _summarize_stroke(settings, samples, studied) -> dict:
             "solution": solution.report() if solution else None,
             "diagnostic_candidate": display.report() if display and not solution else None,
         })
-    connected = [(selected[k], selected[k + 1]) for k in selected if k + 1 in selected]
-    steps = [np.max(np.abs(wrapped_joint_delta(b.joints - a.joints))) for a, b in connected]
+    intervals = sorted(k for k in selected if k + 1 in selected)
+    deltas = np.array([selected[k + 1].joints - selected[k].joints for k in intervals]).reshape(-1, 6)
+    steps = np.rad2deg(np.max(np.abs(wrapped_joint_delta(deltas)), axis=1))
+    fractions = velocity_fractions(deltas, settings)
+    peaks = {}
+    for axis in range(6):
+        peak = None
+        if intervals:
+            i = int(np.argmax(fractions[:, axis]))
+            k = intervals[i]
+            peak = {
+                "fraction": float(fractions[i, axis]),
+                "from_sample": k + 1,
+                "to_sample": k + 2,
+                "from_z_m": float(samples[k, 2]),
+                "to_z_m": float(samples[k + 1, 2]),
+            }
+        peaks[f"A{axis + 1}"] = peak
+    wrist = min(sorted(selected), key=lambda k: abs(selected[k].joints[4]), default=None)
     return {
         "x_m": float(samples[0, 0]),
         "feasible_samples": len(selected),
-        "branch_changes": sum(a.tag != b.tag for a, b in connected) if selected else None,
-        "max_joint_step_deg": float(np.rad2deg(max(steps))) if steps else None,
-        "minimum_abs_a5_deg": min(abs(float(np.rad2deg(c.joints[4]))) for c in selected.values()) if selected else None,
-        "minimum_clearance_m": min(c.clearance_m for c in selected.values()) if selected else None,
+        "branch_changes": sum(selected[k].tag != selected[k + 1].tag for k in intervals) if selected else None,
+        "max_joint_step_deg": float(max(steps)) if intervals else None,
+        "steps_over_reference": int(np.count_nonzero(steps > settings["diagnostic_joint_step_deg"])),
+        "peak_velocity_by_joint": peaks,
+        "minimum_abs_a5_deg": abs(float(np.rad2deg(selected[wrist].joints[4]))) if wrist is not None else None,
+        "minimum_abs_a5_sample": wrist + 1 if wrist is not None else None,
+        "minimum_abs_a5_z_m": float(samples[wrist, 2]) if wrist is not None else None,
+        "minimum_clearance_m": min((c.clearance_m for c in selected.values()), default=None),
         **describe_stroke_runs(rows),
         "rows": rows,
     }
