@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from wall_painting.check.roller_task import (
-    check_stroke_variants, describe_stroke_runs, joint_velocity_limits, load_config, samples_by_stroke,
+    audit_stored_coordinates, check_stroke_variants, describe_stroke_runs, joint_velocity_limits, load_config, samples_by_stroke,
 )
 from wall_painting.model.kuka import load_kuka
 
@@ -85,6 +85,7 @@ def run_cases(config, workers):
         "velocity_limits_rad_s": joint_velocity_limits().tolist(),
         "best_wall_distance_m": best["wall_distance_m"],
         "default": nominal[0],
+        "joint_coordinate_audit": coordinate_audit(retained, settings),
         "sensitivity": [
             {key: value for key, value in item.items() if key != "strokes"}
             for item in retained
@@ -92,10 +93,35 @@ def run_cases(config, workers):
     }
 
 
+def coordinate_audit(cases, settings):
+    """Export exact selected coordinates for independent checks in all retained cases."""
+    results = []
+    for case in cases:
+        dimensions = {key: case[key] for key in
+                      ("wall_distance_m", "tool_length_m", "tool_bracket_offset_m", "roller_speed_m_s")}
+        strokes = []
+        for stroke in case["strokes"]:
+            positions = [
+                row["solution"]["joints_kuka_deg"] if row["solution"] else None
+                for row in stroke["rows"]
+            ]
+            checked = audit_stored_coordinates(positions, dict(settings, **dimensions))
+            if checked["joint_margin_violations"] or checked["velocity_violations"]:
+                raise ValueError(f"Invalid stored coordinates for {dimensions}, stroke X={stroke['x_m']}")
+            strokes.append({
+                "x_m": stroke["x_m"],
+                "joints_kuka_deg_by_sample": positions,
+                "stored_coordinate_audit": checked,
+                "reviewed_wrapped_audit": stroke["reviewed_wrapped_audit"],
+            })
+        results.append({**dimensions, "strokes": strokes})
+    return {"reviewed_commit": "1b7ea0830a600aefa36a06ad39a703fb3dc8f846", "cases": results}
+
+
 def best_distance_case(sweep):
     """Prefer longest runs, then most velocity headroom, then shortest distance."""
     return min(sweep, key=lambda case: (
-        -case["continuous_paintable_length_m"],
+        -case["longest_sampled_stroke_length_sum_m"],
         case["peak_velocity_fraction"] if case["peak_velocity_fraction"] is not None else float("inf"),
         case["wall_distance_m"],
     ))
@@ -210,7 +236,7 @@ def summarize(wall_y, tool_length, bracket_offset, speed, strokes):
         "segment_lengths_m": segment_lengths,
         "total_sampled_segment_length_m": fsum(segment_lengths),
         "longest_segments_by_stroke": longest_by_stroke,
-        "continuous_paintable_length_m": fsum(run["length_m"] for run in longest_by_stroke),
+        "longest_sampled_stroke_length_sum_m": fsum(run["length_m"] for run in longest_by_stroke),
         "minimum_accepted_joint_limit_margin_deg": min(accepted_joint_margins, default=None),
         "clearance_failures_by_body": dict(sorted(limiting_bodies.items())),
         "seed_solves": sum(row["seed_solves"] for row in rows),
@@ -257,11 +283,15 @@ def main():
     report = json.loads(args.from_report.read_text(encoding="utf-8")) if args.from_report else run_cases(config, args.workers)
     if report["config"] != config or report["velocity_limits_rad_s"] != joint_velocity_limits().tolist():
         raise ValueError("The study report does not match the current configuration")
+    if "joint_coordinate_audit" not in report:
+        raise ValueError("The input report predates the stored-coordinate audit. Rerun the sweep.")
     # Normalize derived totals when rendering a retained report from another Python version.
     if args.from_report:
         for case in (report["default"], *report["sensitivity"]):
+            # Intermediate audit reports from before the public metric rename use the old key.
+            case.pop("continuous_paintable_length_m", None)
             case["total_sampled_segment_length_m"] = fsum(case["segment_lengths_m"])
-            case["continuous_paintable_length_m"] = fsum(run["length_m"] for run in case["longest_segments_by_stroke"])
+            case["longest_sampled_stroke_length_sum_m"] = fsum(run["length_m"] for run in case["longest_segments_by_stroke"])
     report["reviewed_continuity"] = archived
     media_dir = Path("docs/media/v1_1")
     media_dir.mkdir(parents=True, exist_ok=True)
@@ -274,7 +304,7 @@ def main():
                   "peak_velocity_fraction", "minimum_abs_a5_deg", "largest_joint_step_deg",
                   "steps_over_reference", "feasible_samples",
                   "sample_count", "feasible_share", "uninterrupted_segment_count",
-                  "total_sampled_segment_length_m", "continuous_paintable_length_m"]
+                  "total_sampled_segment_length_m", "longest_sampled_stroke_length_sum_m"]
         stroke_count = len(report["default"]["longest_segments_by_stroke"])
         per_stroke = ("x_m", "longest_length_m", "z_low_m", "z_high_m")
         writer.writerow([*fields, *(f"stroke_{index}_{field}" for index in range(1, stroke_count + 1)
@@ -286,7 +316,8 @@ def main():
     from wall_painting.check.release_assets import render_figures, update_release_pages
     render_figures(report, media_dir)
     update_release_pages(report)
-    metrics = {key: value for key, value in report["default"].items() if key != "strokes"}
+    metrics = {key: value for key, value in report["default"].items()
+               if key not in {"strokes", "velocity_by_stroke"}}
     print(json.dumps(metrics, indent=2))
 
 

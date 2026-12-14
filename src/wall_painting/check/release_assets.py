@@ -34,7 +34,7 @@ STATUS_GATE_MARKERS = ("<!-- BEGIN B2 GATES -->", "<!-- END B2 GATES -->")
 STATUS_SENSITIVITY_MARKERS = ("<!-- BEGIN B2 CASES -->", "<!-- END B2 CASES -->")
 STATUS_CONTINUITY_MARKERS = ("<!-- BEGIN B2 CONTINUITY -->", "<!-- END B2 CONTINUITY -->")
 SENSITIVITY_HEADERS = ("Wall distance", "Tool length", "Shaft setback", "Feasible share",
-                       "Segments", "Continuous paintable length")
+                       "Segments", "Longest sampled stroke length (summed)")
 
 
 def base_distance_cases(report):
@@ -69,7 +69,7 @@ def distance_summary(report):
     if all(len(g) == 1 for g in groups):
         return (f"At {speed:.2f} m/s, all four strokes are uninterrupted only at isolated points "
                 f"in the sweep ({where}). These samples do not establish a distance threshold.")
-    return (f"At {speed:.2f} m/s, all four strokes run uninterrupted over the full sampled height "
+    return (f"At {speed:.2f} m/s, every height sample on all four strokes belongs to one accepted sequence per stroke "
             f"at every tested base distance in {where}. The sweep makes no prediction between grid points.")
 
 
@@ -168,15 +168,15 @@ def result_rows(report):
     clearance = config["clearance_margin_m"]["value"]
     step = config["diagnostic_joint_step_deg"]["value"]
     return [
-        ("Continuous paintable length", f"{result['continuous_paintable_length_m']:.2f} m", "Sum of the longest sampled run per stroke"),
+        ("Longest sampled stroke length (summed)", f"{result['longest_sampled_stroke_length_sum_m']:.2f} m", "Sum of the longest sampled run per stroke"),
         ("Feasible share", f"{result['feasible_share']:.1%}", "All per-sample gates"),
         ("Worst orientation error at a computed IK pose",
          _value(result["worst_orientation_error_rad"], ".2e", " rad"), f"≤ {orientation:g} rad"),
         ("Minimum clearance among accepted samples",
          _value(result["minimum_accepted_clearance_m"], ".3f", " m"), f"≥ {clearance:.2f} m"),
-        ("Peak joint velocity fraction", _value(result["peak_velocity_fraction"], ".1%", ""),
+        ("Peak interval-average joint velocity fraction", _value(result["peak_velocity_fraction"], ".1%", ""),
          f"≤ {config['velocity_margin']['value']:.0%} of each joint’s rated speed"),
-        ("Largest accepted joint step", _value(result["largest_joint_step_deg"], ".2f", "°"),
+        ("Largest stored joint step", _value(result["largest_joint_step_deg"], ".2f", "°"),
          f"Diagnostic only. {result['steps_over_reference']} intervals exceed {step:g}°"),
         ("Uninterrupted sampled stroke segments", str(result["uninterrupted_segment_count"]), "Resets at every gap and stroke boundary"),
         ("Branch changes", _value(result["branch_changes"], "d", ""), "Within velocity-checked segments"),
@@ -205,9 +205,9 @@ def _offset_note(report):
              if case["wall_distance_m"] == default["wall_distance_m"]
              and case["tool_length_m"] == default["tool_length_m"]
              and case["roller_speed_m_s"] == default["roller_speed_m_s"]]
-    metrics = {(case["feasible_samples"], case["continuous_paintable_length_m"]) for case in cases}
+    metrics = {(case["feasible_samples"], case["longest_sampled_stroke_length_sum_m"]) for case in cases}
     if len(cases) > 1 and len(metrics) == 1:
-        return ("The tested bracket offsets give the same accepted share and continuous paintable length "
+        return ("The tested bracket offsets give the same accepted share and summed longest sampled stroke length "
                 "because the binding bracket end stays at the roller axis as the shaft setback changes.")
     return "Changing the shaft setback keeps the bracket's roller-axis endpoint fixed."
 
@@ -221,6 +221,13 @@ def render_status_gates(report):
     result = report["default"]
     config = report["config"]
     counts = result["reasons"]
+    audit_cases = report["joint_coordinate_audit"]["cases"]
+    audited = [stroke["stored_coordinate_audit"] for case in audit_cases for stroke in case["strokes"]]
+    history = [stroke["reviewed_wrapped_audit"] for case in audit_cases for stroke in case["strokes"]]
+    audited_intervals = sum(item["adjacent_intervals"] for item in audited)
+    prior_hidden = sum(len(item["wraparound_intervals"]) for item in history)
+    physical_passes = all(not (item["wraparound_intervals"] or item["joint_margin_violations"]
+                              or item["velocity_violations"]) for item in audited)
     pose_passes = (
         (result["worst_position_error_m"] is None
          or result["worst_position_error_m"] <= config["position_tolerance_m"]["value"])
@@ -261,6 +268,10 @@ def render_status_gates(report):
         ("Sampled joint velocities", "PASS" if velocity_passes else "FAIL",
          f"Highest accepted fraction across all cases {peak:.2%}. "
          f"Gate {config['velocity_margin']['value']:.0%} per joint. Step size is diagnostic only."),
+        ("Stored joint coordinates", "PASS" if physical_passes else "FAIL",
+         f"{audited_intervals:,} intervals checked across {len(audit_cases)} cases. "
+         f"The replay of the reviewed wrapped selector had {prior_hidden} wraparound intervals. "
+         "The release check uses stored coordinates directly."),
         ("Per-body reporting", "PASS" if body_passes else "FAIL",
          "Clearance failures in every case are accounted for by the closest body on the best rejected pose."),
     ])
@@ -273,7 +284,7 @@ def render_status_sensitivity(report):
         bodies = ", ".join(f"{name} ({count})" for name, count in case["clearance_failures_by_body"].items())
         rows.append((f"{case['roller_speed_m_s']:.2f} m/s", *_case_dimensions(case),
                      f"{case['feasible_samples']}/{case['sample_count']}",
-                     str(case["uninterrupted_segment_count"]), f"{case['continuous_paintable_length_m']:.2f} m",
+                     str(case["uninterrupted_segment_count"]), f"{case['longest_sampled_stroke_length_sum_m']:.2f} m",
                      str(reasons.get("joint_limit", 0)), str(reasons.get("continuity", 0)),
                      str(reasons.get("no_ik_solution", 0)), bodies or "None"))
     cases = _markdown_table(("Speed", *SENSITIVITY_HEADERS, "Joint limits", "Continuity", "No IK",
@@ -340,11 +351,11 @@ def speed_cases(report):
 def velocity_note(report):
     config = report["config"]
     return (
-        f"For each {config['sample_spacing_m']['value'] * 1000:g} mm interval, the checker divides the absolute wrapped "
-        "joint displacement by the travel time (spacing divided by roller speed). "
+        f"For each {config['sample_spacing_m']['value'] * 1000:g} mm interval, the checker subtracts the stored "
+        "KUKA joint angles directly and divides the absolute differences by the travel time. "
         f"Each average rate must stay within {config['velocity_margin']['value']:.0%} of that joint’s "
         "KUKA limit. Peak fractions use the full limits and include only accepted intervals. "
-        "This check does not bound instantaneous speed or acceleration between samples."
+        "These are interval-average rates. Instantaneous speed, acceleration and motion between samples remain unvalidated."
     )
 
 
@@ -354,7 +365,7 @@ def render_results(report, *, html=False):
     default = report["default"]
     sensitivity = [
         (*_case_dimensions(case), f"{case['feasible_share']:.1%}", str(case["uninterrupted_segment_count"]),
-         f"{case['continuous_paintable_length_m']:.2f} m")
+         f"{case['longest_sampled_stroke_length_sum_m']:.2f} m")
         for case in report["sensitivity"] if case["wall_distance_m"] == default["wall_distance_m"]
         and case["roller_speed_m_s"] == default["roller_speed_m_s"]
     ]
@@ -367,7 +378,7 @@ def render_results(report, *, html=False):
     speeds = [
         (f"{case['wall_distance_m']:.2f} m", f"{case['roller_speed_m_s']:.2f} m/s",
          f"{case['feasible_samples']}/{case['sample_count']}", str(case["uninterrupted_segment_count"]),
-         f"{case['continuous_paintable_length_m']:.2f} m", _value(case["peak_velocity_fraction"], ".1%", ""))
+         f"{case['longest_sampled_stroke_length_sum_m']:.2f} m", _value(case["peak_velocity_fraction"], ".1%", ""))
         for case in speed_cases(report)
     ]
     method = (
@@ -377,8 +388,8 @@ def render_results(report, *, html=False):
         "The path search runs again at each speed."
     )
     offset_note = _offset_note(report)
-    definition = ("Continuous paintable length sums the longest accepted run on each stroke. "
-                  "Its endpoints come from the sampled grid.")
+    definition = ("Add the endpoint-to-endpoint length of the longest accepted sequence on each stroke. "
+                  "Each endpoint lies on the sampled grid.")
     if html:
         return ("<div class='table-wrap'>" + _html_table(("Measure", "Result", "Gate"), metrics) + "</div>\n"
                 f"<p>{escape(note)}</p>\n<h3>Longest run on each stroke</h3>\n"
@@ -498,15 +509,14 @@ def _animate(report, out):
         for run_number, run in enumerate(stroke["segments"], start=1)
         for row in stroke["rows"][run["first_sample"] - 1:run["last_sample"]]
     ]
-    snapshots = accepted or [
-        (None, row) for stroke in default["strokes"] for row in stroke["rows"]
-        if row["diagnostic_candidate"]
-    ]
-    indices = np.unique(np.linspace(0, len(snapshots) - 1, min(len(snapshots), 28), dtype=int))
-    chosen = [snapshots[index] for index in indices]
+    chosen = []
+    for _, segment in groupby(accepted, key=lambda pose: pose[0]):
+        frames_for_run = list(segment)
+        indices = np.linspace(0, len(frames_for_run) - 1, min(len(frames_for_run), 4), dtype=int)
+        chosen.extend(frames_for_run[index] for index in indices)
     wall = default["wall_distance_m"]
     xs, zs = np.meshgrid(config["wall_x_limits_m"]["value"], [config["wall_z_min_m"]["value"], config["wall_z_max_m"]["value"]])
-    poses = [row["solution"] or row["diagnostic_candidate"] for _, row in chosen]
+    poses = [row["solution"] for _, row in chosen]
     points = np.vstack([np.column_stack((xs.flat, np.full(xs.size, wall), zs.flat)),
                         *[pose["chain_m"] for pose in poses],
                         *[pose["roller_axis_ends_m"] for pose in poses],
@@ -522,16 +532,17 @@ def _animate(report, out):
     sequence = []
     for run, row in chosen:
         if previous_run is not None and run != previous_run:
-            sequence.append((None, None))
+            label = "Gap between sampled runs" if previous_run[0] == run[0] else "Next stroke"
+            sequence.append((label, None))
         sequence.append((run, row))
         previous_run = run
     if accepted:
-        sequence.append((None, None))
+        sequence.append(("End of sampled study", None))
     for run, row in sequence or [(None, None)]:
         axis.clear()
         axis.plot_surface(xs, np.full_like(xs, wall), zs, color="#75a4bd", alpha=.28)
         if row is not None:
-            pose = row["solution"] or row["diagnostic_candidate"]
+            pose = row["solution"]
             chain = np.array(pose["chain_m"])
             clearance = min(pose["wall_gap_m"], pose["floor_gap_m"])
             color = "#ae3b49" if clearance < clearance_limit else "#ac6319" if clearance <= .05 else "#586775"
@@ -545,12 +556,10 @@ def _animate(report, out):
         for coordinates in (axis.xaxis, axis.yaxis, axis.zaxis):
             coordinates.set_major_locator(MaxNLocator(4))
         axis.view_init(elev=20, azim=-45)
-        if run is not None:
-            title = f"Pose snapshot | stroke {run[0]}, segment {run[1]}"
-        elif row is not None:
-            title = "Rejected diagnostic pose"
+        if row is not None:
+            title = f"Sampled pose | stroke {run[0]}, segment {run[1]}"
         else:
-            title = "Cut between separate sampled segments" if accepted else "No accepted motion"
+            title = run or "No accepted samples"
         axis.set_title(title)
         fig.canvas.draw()
         frames.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba()).copy()).convert("RGB"))
@@ -563,11 +572,11 @@ def _plot_base_distance(report, out):
     cases = base_distance_cases(report)
     distances = [case["wall_distance_m"] for case in cases]
     share = [100 * case["feasible_share"] for case in cases]
-    lengths = [case["continuous_paintable_length_m"] for case in cases]
+    lengths = [case["longest_sampled_stroke_length_sum_m"] for case in cases]
     default = report["default"]["wall_distance_m"]
     fig, axes = plt.subplots(2, 1, figsize=(6.2, 4.3), sharex=True, constrained_layout=True)
     for axis, values, label, color in zip(
-        axes, (share, lengths), ("Accepted targets (%)", "Longest-run total (m)"), ("#267358", "#31587d"), strict=True
+        axes, (share, lengths), ("Accepted targets (%)", "Summed longest sampled length (m)"), ("#267358", "#31587d"), strict=True
     ):
         axis.plot(distances, values, "o-", color=color, linewidth=1.5, markersize=3.5)
         axis.axvline(default, color="#8b6d59", linestyle="--", linewidth=1, label="2024 distance")

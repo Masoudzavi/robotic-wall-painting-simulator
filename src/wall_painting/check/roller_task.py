@@ -280,11 +280,15 @@ def velocity_fractions(delta_rad: np.ndarray, settings: dict) -> np.ndarray:
     speed, spacing = settings["roller_speed_m_s"], settings["sample_spacing_m"]
     if not (speed > 0 and spacing > 0 and 0 < settings["velocity_margin"] <= 1):
         raise ValueError("Require positive speed and spacing and a velocity margin in (0, 1]")
-    return np.abs(wrapped_joint_delta(delta_rad)) / spacing * speed / joint_velocity_limits()
+    return np.abs(delta_rad) / spacing * speed / joint_velocity_limits()
 
 
 def select_continuous_path(rungs: list[list[Candidate]], settings: dict) -> dict[int, Candidate]:
-    """Minimize squared motion over edges satisfying every joint's speed budget."""
+    """Minimize stored joint travel over mechanically bounded, velocity-checked edges."""
+    return _select_path(rungs, settings)
+
+
+def _select_path(rungs, settings, *, historical_wrapping=False):
     selected = {}
     blocks = []
     costs = None
@@ -301,10 +305,9 @@ def select_continuous_path(rungs: list[list[Candidate]], settings: dict) -> dict
         previous_angles = np.stack([candidate.joints for candidate in before])
         current_angles = np.stack([candidate.joints for candidate in candidates])
         delta = current_angles[None, :, :] - previous_angles[:, None, :]
-        allowed = np.all(velocity_fractions(delta, settings) <= settings["velocity_margin"], axis=2)
-        changes = wrapped_joint_delta(delta)
-        edges = np.where(allowed,
-                         np.sum(changes**2, axis=2) + costs[:, None], np.inf)
+        travel = wrapped_joint_delta(delta) if historical_wrapping else delta
+        allowed = np.all(velocity_fractions(travel, settings) <= settings["velocity_margin"], axis=2)
+        edges = np.where(allowed, np.sum(travel**2, axis=2) + costs[:, None], np.inf)
         parent = np.argmin(edges, axis=0)
         costs_next = edges[parent, np.arange(len(candidates))]
         if not np.any(np.isfinite(costs_next)):
@@ -366,8 +369,38 @@ def check_stroke_variants(task) -> list[dict]:
     ]
 
 
+def audit_stored_coordinates(positions, settings):
+    """Check stored KUKA coordinates in degrees, with None marking missing samples."""
+    indices = [i for i, q in enumerate(positions) if q is not None]
+    pairs = [i for i in indices if i + 1 < len(positions) and positions[i + 1] is not None]
+    joints = np.asarray([positions[i] for i in indices]).reshape(-1, 6)
+    lower, upper = np.rad2deg(load_kuka().position_limits_rad).T
+    margins = np.minimum(joints - lower, upper - joints)
+    deltas = np.asarray([np.subtract(positions[i + 1], positions[i]) for i in pairs]).reshape(-1, 6)
+    fractions = velocity_fractions(np.deg2rad(deltas), settings)
+    hidden = np.flatnonzero(np.any(np.abs(deltas) > 180.0, axis=1))
+    # Degree conversion can introduce roundoff at an exact bound.
+    limit_failures = np.flatnonzero(np.any(margins < settings["joint_margin_deg"] - 1e-10, axis=1))
+    speed_failures = np.flatnonzero(np.any(fractions > settings["velocity_margin"] + 1e-12, axis=1))
+    return {
+        "accepted_poses": len(indices),
+        "adjacent_intervals": len(pairs),
+        "wraparound_intervals": [pairs[i] + 1 for i in hidden],
+        "joint_margin_violations": [indices[i] + 1 for i in limit_failures],
+        "velocity_violations": [pairs[i] + 1 for i in speed_failures],
+        "peak_velocity_fraction": float(fractions.max()) if len(pairs) else None,
+        "minimum_joint_margin_deg": float(margins.min()) if len(indices) else None,
+    }
+
+
 def _summarize_stroke(settings, samples, studied) -> dict:
-    selected = select_continuous_path([entry[0] for entry in studied], settings)
+    rungs = [entry[0] for entry in studied]
+    selected = select_continuous_path(rungs, settings)
+    historical = _select_path(rungs, settings, historical_wrapping=True)
+    historical_positions = [
+        np.rad2deg(historical[i].joints * SIGNS + OFFSETS_RAD).tolist() if i in historical else None
+        for i in range(len(rungs))
+    ]
     rows = []
     for index, (sample, (candidates, rejected, reason, solve_count)) in enumerate(zip(samples, studied, strict=True)):
         solution = selected.get(index)
@@ -381,7 +414,7 @@ def _summarize_stroke(settings, samples, studied) -> dict:
         })
     intervals = sorted(k for k in selected if k + 1 in selected)
     deltas = np.array([selected[k + 1].joints - selected[k].joints for k in intervals]).reshape(-1, 6)
-    steps = np.rad2deg(np.max(np.abs(wrapped_joint_delta(deltas)), axis=1))
+    steps = np.rad2deg(np.max(np.abs(deltas), axis=1))
     fractions = velocity_fractions(deltas, settings)
     peaks = {}
     for axis in range(6):
@@ -409,6 +442,7 @@ def _summarize_stroke(settings, samples, studied) -> dict:
         "minimum_abs_a5_sample": wrist + 1 if wrist is not None else None,
         "minimum_abs_a5_z_m": float(samples[wrist, 2]) if wrist is not None else None,
         "minimum_clearance_m": min((c.clearance_m for c in selected.values()), default=None),
+        "reviewed_wrapped_audit": audit_stored_coordinates(historical_positions, settings),
         **describe_stroke_runs(rows),
         "rows": rows,
     }

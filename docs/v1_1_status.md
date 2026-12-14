@@ -21,6 +21,7 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 | Joint margin | PASS | Smallest accepted margin 5.017°. Gate 5°. |
 | Clearance and counts | PASS | 468/544 feasible. 32 joint-limit, 44 clearance, 0 continuity and 0 no-IK failures. Minimum accepted clearance 0.020 m. Largest accepted joint step 6.79°. 8 uninterrupted sampled segments. |
 | Sampled joint velocities | PASS | Highest accepted fraction across all cases 37.71%. Gate 80% per joint. Step size is diagnostic only. |
+| Stored joint coordinates | PASS | 12,124 intervals checked across 25 cases. The replay of the reviewed wrapped selector had 38 wraparound intervals. The release check uses stored coordinates directly. |
 | Per-body reporting | PASS | Clearance failures in every case are accounted for by the closest body on the best rejected pose. |
 <!-- END B2 GATES -->
 
@@ -28,8 +29,8 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 | --- | --- | --- |
 | Geometric consistency | PASS | At nominal contact with the arm omitted, the shaft has positive wall clearance. The roller has a floor gap and no wall-clearance constraint. |
 | Out-of-reach case | PASS | All 544 targets at a wall distance of 4.0 m are infeasible. |
-| Generated results and contribution | PASS | README, site, and status results match the generated report. The contribution section contains only the owner placeholder. |
-| Full tests | PASS | 68 passed locally on Windows Python 3.12. All 21 nominal cases retained the same IK solve counts, joint-limit failures and per-body clearance failures as a5556e9. The archived audit reproduced 80/116 wall crossings and 0 samples within 30 degrees. |
+| Generated results | PASS | README, site, and status results match the generated report. The README keeps its separate owner contribution section. |
+| Full tests | PASS | See the PR checks for the exact revision. The archived audit reproduces 80/116 wall crossings and 0 samples within 30 degrees. |
 
 [PR #4 checks for Python 3.11 and 3.12](https://github.com/Masoudzavi/robotic-wall-painting-simulator/pull/4/checks) show the status of the latest revision. The sweep runs locally. CI tests the published data and regenerates the archived coursework and gallery examples.
 
@@ -38,14 +39,14 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 - The [cell configuration](../configs/cell.yaml) records each parameter and its source. The wall plane and extent come from the coursework precision points and study width. The 0.10 m lower edge and floor at the base plane are modelling choices.
 - The 0.300 m tool offset is a hypothesis based on the difference between the two recorded DH offsets. The 0.20 m roller width, 0.025 m roller radius, and link and shaft capsule radii are assumptions. The shaft ends short of the roller axis. A box with an assumed square cross-section bridges that span. Its side is set equal to the modelled roller radius. No bracket dimensions are available from the coursework. The roller cylinder is included in floor clearance. The anchored base is excluded.
 - The sample spacing, tilt sweep, seed count, deduplication, 5° joint margin, 20 mm clearance, and historical 5° step diagnostic are study choices recorded in the configuration.
-- The roller speed and velocity margin are assumptions in the cell configuration. The step reference no longer rejects transitions. The checker uses the shortest angular difference between adjacent samples within each accepted run. It does not plan multi-turn joint travel, speed changes, or motion across gaps.
+- The roller speed and velocity margin are assumptions in the cell configuration. The step reference no longer rejects transitions. The checker uses the differences between the stored, mechanically bounded KUKA angles for adjacent accepted samples. The numerical report keeps those coordinates for all cases under `joint_coordinate_audit`. A null entry marks a missing pose. Audit interval indices identify the first sample in each pair and start at one. The historical comparison reproduces the wrapped selector on the same candidates.
 - The position and velocity limits come from the [pinned KUKA model](../third_party/kuka/kr20_r3100_macro.xacro). The link meshes and physical controller are outside the study. The checker uses the roller contact frame to keep the axis horizontal and allows the flange-to-roller line to tilt about the axis.
 - The numerical geometry supplies starting poses for SciPy least squares. The planar wrist-centre construction and the joint bounds classify targets and tilts for which no in-range pose is possible.
 
 ## Soft results
 
 <!-- BEGIN B2 CASES -->
-| Speed | Wall distance | Tool length | Shaft setback | Feasible share | Segments | Continuous paintable length | Joint limits | Continuity | No IK | Clearance by body |
+| Speed | Wall distance | Tool length | Shaft setback | Feasible share | Segments | Longest sampled stroke length (summed) | Joint limits | Continuity | No IK | Clearance by body |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0.25 m/s | 1.00 m | 0.30 m | 0.10 m | 468/544 | 8 | 8.08 m | 32 | 0 | 0 | tool_bracket (44) |
 | 0.25 m/s | 1.00 m | 0.20 m | 0.10 m | 512/544 | 8 | 8.52 m | 8 | 2 | 0 | tool_bracket (22) |
@@ -75,7 +76,7 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 
 ### Joint peaks at 0.25 m/s
 
-For each 20 mm interval, the checker divides the absolute wrapped joint displacement by the travel time (spacing divided by roller speed). Each average rate must stay within 80% of that joint’s KUKA limit. Peak fractions use the full limits and include only accepted intervals. This check does not bound instantaneous speed or acceleration between samples.
+For each 20 mm interval, the checker subtracts the stored KUKA joint angles directly and divides the absolute differences by the travel time. Each average rate must stay within 80% of that joint’s KUKA limit. Peak fractions use the full limits and include only accepted intervals. These are interval-average rates. Instantaneous speed, acceleration and motion between samples remain unvalidated.
 
 Each joint column gives its peak fraction and the corresponding start and end heights in metres.
 
@@ -86,8 +87,8 @@ Each joint column gives its peak fraction and the corresponding start and end he
 | 1.00 | +0.10 | 23.43° at 0.82 m | 1.5% at 0.24→0.26 | 22.8% at 0.32→0.34 | 10.7% at 2.78→2.80 | 1.9% at 0.82→0.84 | 23.6% at 0.12→0.14 | 1.2% at 0.82→0.84 |
 | 1.00 | +0.30 | 29.50° at 0.74 m | 3.7% at 0.26→0.24 | 22.5% at 0.42→0.40 | 10.7% at 2.80→2.78 | 5.4% at 0.76→0.74 | 22.3% at 0.14→0.12 | 3.6% at 0.76→0.74 |
 | 1.40 | -0.30 | 17.92° at 1.42 m | 0.0% at 0.10→0.12 | 12.4% at 0.26→0.28 | 10.1% at 2.78→2.80 | 8.1% at 1.32→1.34 | 4.7% at 0.42→0.44 | 4.9% at 1.32→1.34 |
-| 1.40 | -0.10 | 6.16° at 1.76 m | 0.1% at 0.14→0.12 | 13.2% at 0.36→0.34 | 9.5% at 2.80→2.78 | 20.5% at 1.76→1.74 | 21.1% at 0.14→0.12 | 11.8% at 1.76→1.74 |
-| 1.40 | +0.10 | 6.16° at 1.76 m | 0.1% at 0.12→0.14 | 13.2% at 0.34→0.36 | 9.5% at 2.78→2.80 | 20.5% at 1.74→1.76 | 21.1% at 0.12→0.14 | 11.8% at 1.74→1.76 |
+| 1.40 | -0.10 | 6.16° at 1.76 m | 0.1% at 0.16→0.14 | 13.2% at 0.36→0.34 | 9.5% at 2.80→2.78 | 20.5% at 1.76→1.74 | 21.6% at 0.12→0.10 | 11.8% at 1.76→1.74 |
+| 1.40 | +0.10 | 6.16° at 1.76 m | 0.1% at 0.10→0.12 | 13.2% at 0.34→0.36 | 9.5% at 2.78→2.80 | 20.5% at 1.74→1.76 | 21.6% at 0.10→0.12 | 11.8% at 1.74→1.76 |
 | 1.40 | +0.30 | 17.92° at 1.42 m | 0.0% at 2.80→2.78 | 12.4% at 0.28→0.26 | 10.1% at 2.80→2.78 | 8.1% at 1.34→1.32 | 4.7% at 0.44→0.42 | 4.9% at 1.34→1.32 |
 <!-- END B2 CASES -->
 
@@ -97,7 +98,7 @@ The first B2 run reported 0% feasibility because the shaft capsule reached the r
 
 [Per-stroke velocity diagnostics](data/v1_1/stroke_velocities.csv) list the minimum absolute A5 angle and its height, then each joint's highest required rate divided by its full model limit. The two endpoints identify the interval in travel order. Indices start at one. Only adjacent accepted samples count, and the first occurrence breaks ties. A blank peak means there is no connected pair.
 
-Each sensitivity row reports continuous paintable length as the sum of the longest accepted run on each stroke. The CSV includes every tested distance and the endpoints in Z of each longest run. Their lengths come from the sampled endpoints. The geometry assumptions and sampled limits also apply to the sweep.
+Each sensitivity row sums the endpoint-to-endpoint lengths of the longest sampled sequence on each stroke. The CSV includes every tested distance and the endpoints in Z of each longest run. Their lengths come from the sampled endpoints. The geometry assumptions and sampled limits also apply to the sweep.
 
 ## Uninterrupted stroke segments and break locations
 
