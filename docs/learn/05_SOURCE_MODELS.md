@@ -17,13 +17,13 @@ The 2024 coursework records several DH parameter sets. A 300 mm change in the fi
 
 | Source | Parameter feature | Interpretation |
 |---|---|---|
-| `Fwd @ Work space rev 7.mlx` | `d6 = 453 mm`; twists `+90,0,+90,-90,+90,0` degrees | Default Python educational model |
-| `Matlab Final+.docx` | Principal table gives `d6 = 153 mm` | Report variant, not assumed error |
+| `Fwd @ Work space rev 7.mlx` | `d6 = 453 mm`; twists `+90,0,+90,-90,+90,0` degrees | Published v1 end frame. The tool interpretation remains unconfirmed. |
+| `Matlab Final+.docx` | Principal table gives `d6 = 153 mm` | Matches the KUKA tool0 pose under the verified joint mapping |
 | `matrix formation LR.mlx` | Twists `-90,0,+90,+90,-90,0` degrees | Alternative source variant |
 | `Path Planning XYZ.mlx` | O is at `z=0`; B at `z=2800 mm` | Adopted waypoint reference |
 | `Fwd @ Work space rev 7.mlx` | B and O both at `z=2800 mm` | Historical discrepancy retained |
 
-Resolving these differences would require the final coursework model, a mapping to the CAD joint frames, and an independent comparison.
+The [DH reconciliation](../provenance/dh_reconciliation.md) tests the two offsets against the pinned KUKA model. The numerical fit does not establish a physical roller offset.
 
 ### The math
 

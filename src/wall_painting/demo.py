@@ -10,6 +10,7 @@ import numpy as np
 from .coverage import Wall, raster_path, idealized_coverage
 from .kinematics import forward_kinematics, joint_positions
 from .ik import position_ik
+from .model.legacy import coursework_joint_bounds
 
 
 def run(output_dir: Path, stroke_width: float = 0.2):
@@ -48,10 +49,11 @@ def run(output_dir: Path, stroke_width: float = 0.2):
     image_path=output_dir/'phase1_preview.png'
     fig.savefig(image_path,bbox_inches='tight')
     plt.close(fig)
+    lower, upper = coursework_joint_bounds()
     report = {
         'model':'2024 Group 9 source-derived educational six-revolute-joint DH model; not calibrated KUKA URDF',
         'reference_wall_m':{'width':wall.width,'height':wall.height,'y':wall.y,'x_min_assumed':wall.x_min},
-        'assumptions':{'roller_stroke_width_m':stroke_width,'illustrative_joint_bounds_rad':[-round(np.pi,5),round(np.pi,5)]},
+        'assumptions':{'roller_stroke_width_m':stroke_width,'kuka_joint_bounds_dh_rad':np.column_stack((lower, upper)).round(9).tolist()},
         'target_waypoint_count':int(len(targets)),
         'idealized_geometry_only_coverage_fraction':round(coverage_ratio,6),
         'single_point_position_ik':{
@@ -61,7 +63,7 @@ def run(output_dir: Path, stroke_width: float = 0.2):
             'success_position_only':ik.success,
             'joint_solution_rad':ik.joints_rad.round(6).tolist(),
         },
-        'not_validated':['actual KUKA joint limits','end-effector roller TCP','tool orientation','continuous IK path','self-collision','wall collision','real force control','dynamics','paint deposition','physical robot'],
+        'not_validated':['physical controller limits','end-effector roller TCP','tool orientation','continuous IK path','self-collision','wall collision','real force control','dynamics','paint deposition','physical robot'],
     }
     report_path=output_dir/'phase1_metrics.json'
     report_path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')

@@ -335,5 +335,39 @@
       "real recovery-time performance",
       "dynamic torque compliance"
     ]
+  },
+  "position_only_with_kuka_limits": {
+    "joint_limits_source": "KUKA xacro, converted to coursework DH coordinates",
+    "joint_limits_rad": [
+      [
+        -3.228859112,
+        3.228859112
+      ],
+      [
+        -1.04719755,
+        3.054326188
+      ],
+      [
+        -1.396263398,
+        3.665191427
+      ],
+      [
+        -9.250245029,
+        2.967059721
+      ],
+      [
+        -2.268928025,
+        2.268928025
+      ],
+      [
+        -6.108652375,
+        6.108652375
+      ]
+    ],
+    "sample_count": 116,
+    "within_position_tolerance": 116,
+    "max_position_error_m": 2.27e-07,
+    "largest_sample_step_rad": 0.203340858,
+    "scope": "Historical 453 mm target frame, position only. Roller pose and collisions unchecked."
   }
 }

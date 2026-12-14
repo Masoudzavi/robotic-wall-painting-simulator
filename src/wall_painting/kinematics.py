@@ -1,13 +1,13 @@
 """Standard DH forward kinematics recovered from the 2024 group MATLAB script.
 
 Every length in LEGACY_DH_SI is in meters; angles are radians.
-This model has NOT been validated against the official KUKA KR 20 R3100 URDF.
+The default is the historical 453 mm end frame. See model.legacy for the independently verified 153 mm variant.
 """
 from __future__ import annotations
 import numpy as np
 
 # Legacy course [a (mm), alpha (rad), d (mm), theta offset (rad)] converted to SI.
-# IMPORTANT: frame origins/joint sign conventions have not been calibrated to CAD.
+# The historical offset is retained here for reproducible v1 artifacts.
 LEGACY_DH_SI = np.array([
     [0.175, np.pi / 2, 0.575, 0.0],
     [1.290, 0.0,       0.0,   0.0],

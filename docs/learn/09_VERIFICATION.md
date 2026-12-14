@@ -43,7 +43,7 @@ For each figure, ask:
 
 ## Problems found in the historical material
 
-- Different source records use `d6 = 153 mm` or `d6 = 453 mm`.
+- The [DH reconciliation](../provenance/dh_reconciliation.md) verifies that `d6 = 153 mm` matches KUKA tool0. The source does not establish what the `d6 = 453 mm` end frame represents.
 - One matrix-formation file uses alternate DH twist signs.
 - One workspace script places O at B's height; the Cartesian planning source places O on the ground.
 - One joint-planning plot labels the first three joint variables as X/Y/Z; these are **not Cartesian coordinates**.

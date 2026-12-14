@@ -25,6 +25,10 @@ from .kinematics import forward_kinematics, joint_positions
 from .task import TaskSettings, simulate_task
 from .tracking import position_only_joint_samples
 from .kinematics import joint_positions as chain_points
+from .model.legacy import coursework_joint_bounds
+
+# Preserve the superseded data and GIF used by the independent v1 audit.
+_ARCHIVED_V1_BOUNDS = (-np.pi * np.ones(6), np.pi * np.ones(6))
 
 NAVY='#101b2d'; TEAL='#38d8b2'; ORANGE='#f0a768'; PALE='#eff5fa'; GREY='#a9b8c9'; RED='#ff6f7d'
 
@@ -196,9 +200,10 @@ def build(out: Path, reachability_samples: int = 12) -> dict:
     recovered=simulate_task(wall,settings,fault_at_waypoint=48,recover=True)
     halted=simulate_task(wall,settings,fault_at_waypoint=48,recover=False)
     center=np.array([wall.x_min + wall.width/2,wall.y,wall.height/2])
-    solution=position_ik(center,n_restarts=20)
-    diagnostics=sample_position_reachability(path,count=reachability_samples)
-    tracking=position_only_joint_samples(path)
+    solution=position_ik(center,n_restarts=20,joint_bounds=_ARCHIVED_V1_BOUNDS)
+    diagnostics=sample_position_reachability(path,count=reachability_samples,joint_bounds=_ARCHIVED_V1_BOUNDS)
+    tracking=position_only_joint_samples(path,joint_bounds=_ARCHIVED_V1_BOUNDS)
+    corrected=position_only_joint_samples(path)
     _write_preview(media,path,ratio,solution.joints_rad,center,solution.residual_m)
     _write_progress(media,clean,recovered,halted,path)
     _write_gif(media,path)
@@ -245,6 +250,16 @@ def build(out: Path, reachability_samples: int = 12) -> dict:
                                       'collision-free motion','wall contact force','hardware readiness',
                                       'real recovery-time performance','dynamic torque compliance']
         }
+    }
+    lower, upper = coursework_joint_bounds()
+    report["position_only_with_kuka_limits"] = {
+        "joint_limits_source": "KUKA xacro, converted to coursework DH coordinates",
+        "joint_limits_rad": np.column_stack((lower, upper)).round(9).tolist(),
+        "sample_count": len(corrected.joint_samples_rad),
+        "within_position_tolerance": corrected.achieved_sample_count,
+        "max_position_error_m": round(float(np.max(corrected.position_errors_m)), 9),
+        "largest_sample_step_rad": round(corrected.largest_absolute_joint_step_rad, 9),
+        "scope": "Historical 453 mm target frame, position only. Roller pose and collisions unchecked.",
     }
     (data/'metrics.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     return report

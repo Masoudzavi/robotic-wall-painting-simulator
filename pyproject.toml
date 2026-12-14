@@ -30,6 +30,9 @@ wall-painting-phase1 = "wall_painting.demo:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.data-files]
+"share/wall_painting/kuka" = ["third_party/kuka/kr20_r3100_macro.xacro", "third_party/kuka/kr20_r3100_joint_limits.yaml", "third_party/kuka/LICENSE", "third_party/kuka/README.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
