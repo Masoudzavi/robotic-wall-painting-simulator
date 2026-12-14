@@ -21,14 +21,14 @@
   </header>
   <main class="wrap" id="content">
     <section class="intro">
-      <h1>KUKA KR 20 R3100 wall painting: a 2024 coursework model, audited and corrected</h1>
+      <h1>KUKA KR 20 R3100 wall-painting feasibility study</h1>
+      <p class="scope">This numerical study tests how base placement affects roller reach, orientation, clearance and joint velocities along vertical strokes.</p>
       <!-- BEGIN ROLLER SUMMARY -->
-<p class="result">At 0.25 m/s, every height sample on all four strokes belongs to one accepted sequence per stroke at every tested base distance in 1.20–1.60 m. The sweep makes no prediction between grid points. This holds under the stated geometry assumptions (capsule links, assumed 0.30 m tool and 25 mm bracket).</p>
+<p class="result">At a roller speed of 0.25 m/s, all four strokes passed at every sampled height at 9 tested base distances (1.20–1.60 m).</p>
+<p>The sweep tested 17 base distances at 0.05 m intervals using capsule links, an assumed 0.30 m tool and an assumed 25 mm square bracket.</p>
+<p>At the 2024 base distance of 1.00 m, all four strokes share an uninterrupted sampled run from z = 0.82 to 2.80 m. Bracket clearance and joint limits block z = 0.36–0.80 m on the inner strokes and 0.44–0.72 m on the outer strokes. Below these bands, accepted targets form short, disconnected sampled runs. At 1.00 m, 468 of 544 targets passed (86.0%) across 8 separate sampled segments.</p>
 <p>The inner strokes pass in front of the robot, where |A5| approaches zero (a wrist singularity) and the need for faster wrist rotation can limit continuity at larger base distances.</p>
-<p>At the 2024 base distance of 1.00 m, all four strokes share an uninterrupted sampled run from z = 0.82 to 2.80 m. Bracket clearance and joint limits block z = 0.36–0.80 m on the inner strokes and 0.44–0.72 m on the outer strokes. Below these bands, accepted targets form short, disconnected sampled runs.</p>
-<p>At 1.00 m, 86.0% of sampled targets passed. These checks describe sampled poses and adjacent steps.</p>
 <!-- END ROLLER SUMMARY -->
-      <p class="scope">Clearance is checked at sampled poses against wall and floor planes using simplified arm and shaft capsules, a bracket box, and a roller cylinder. Swept motion, self-collision, complete KUKA link meshes, dynamics, and physical roller contact force are outside the study.</p>
     </section>
     <div class="visuals">
       <figure><img src="media/v1_1/roller_check.gif" alt="Accepted pose snapshots from the corrected v1.1 roller study">
@@ -41,7 +41,8 @@ Wall samples at the 1.00 m base distance. The longest runs start at z = 0.74–0
         </figcaption></figure>
     </div>
     <section id="results">
-      <h2>Feasibility results</h2>
+      <h2>Results at the coursework base distance</h2>
+      <p>The solver checks the full pose of the roller at each target. It selects a sequence from the poses that satisfy joint travel and clearance constraints, minimizing squared joint displacements within each stroke.</p>
       <!-- BEGIN ROLLER RESULTS -->
 <div class='table-wrap'><table><thead><tr><th scope='col'>Measure</th><th scope='col'>Result</th><th scope='col'>Gate</th></tr></thead><tbody>
 <tr><td>Longest sampled stroke length (summed)</td><td>8.08 m</td><td>Sum of the longest sampled run per stroke</td></tr>
@@ -54,7 +55,7 @@ Wall samples at the 1.00 m base distance. The longest runs start at z = 0.74–0
 <tr><td>Branch changes</td><td>0</td><td>Within velocity-checked segments</td></tr>
 <tr><td>Minimum |A5|</td><td>23.43°</td><td>Reported as a diagnostic</td></tr>
 </tbody></table></div>
-<p>At nominal contact, the shaft capsule alone has 75 mm of wall clearance. An assumed 25 mm square bracket fills the space from the shaft endpoint to the roller axis and is checked against both planes. The separate roller cylinder is checked against the floor and allowed to touch the wall. The accepted targets form 8 separate sampled stroke segments.</p>
+<p>At nominal contact, the shaft capsule alone has 75 mm of wall clearance. An assumed 25 mm square bracket fills the space from the shaft endpoint to the roller axis and is checked against both planes. The separate roller cylinder is checked against the floor and allowed to touch the wall.</p>
 <h3>Longest run on each stroke</h3>
 <p>Add the endpoint-to-endpoint length of the longest accepted sequence on each stroke. Each endpoint lies on the sampled grid.</p>
 <div class='table-wrap'><table><thead><tr><th scope='col'>Stroke X</th><th scope='col'>Longest sampled Z range</th><th scope='col'>Length</th></tr></thead><tbody>
@@ -73,21 +74,22 @@ Wall samples at the 1.00 m base distance. The longest runs start at z = 0.74–0
 </tbody></table></div>
 <p>The tested bracket offsets give the same accepted share and summed longest sampled stroke length because the binding bracket end stays at the roller axis as the shaft setback changes.</p>
 <h3>Roller speed sensitivity</h3>
-<p>The comparison uses the 2024 distance and 1.40 m. At 0.25 m/s, we rank distances by the sum of the longest runs, breaking ties by the lowest peak velocity fraction and then the shortest distance. The path search runs again at each speed.</p>
-<p>For each 20 mm interval, the checker subtracts the stored KUKA joint angles directly and divides the absolute differences by the travel time. Each average rate must stay within 80% of that joint’s KUKA limit. Peak fractions use the full limits and include only accepted intervals. These are interval-average rates. Instantaneous speed, acceleration and motion between samples remain unvalidated.</p>
+<p>At 0.25 m/s, 1.40 m ranks first among the tested distances. The ranking maximizes the sum of the longest sampled runs, then favors the lowest peak velocity fraction and finally the shorter distance. The solver searches for a path at each speed.</p>
+<p>For each 20 mm interval, the checker subtracts the stored KUKA joint angles directly and divides the absolute differences by the travel time. Each average rate must stay within 80% of that joint’s KUKA limit. The table gives the highest of these interval-average rates as a fraction of the corresponding joint limit across accepted intervals.</p>
 <div class='table-wrap'><table><thead><tr><th scope='col'>Distance</th><th scope='col'>Roller speed</th><th scope='col'>Accepted</th><th scope='col'>Segments</th><th scope='col'>Longest-run total</th><th scope='col'>Peak fraction</th></tr></thead><tbody>
-<tr><td>1.00 m</td><td>0.15 m/s</td><td>468/544</td><td>8</td><td>8.08 m</td><td>14.1%</td></tr>
-<tr><td>1.00 m</td><td>0.25 m/s</td><td>468/544</td><td>8</td><td>8.08 m</td><td>23.6%</td></tr>
-<tr><td>1.00 m</td><td>0.40 m/s</td><td>468/544</td><td>8</td><td>8.08 m</td><td>37.7%</td></tr>
-<tr><td>1.40 m</td><td>0.15 m/s</td><td>544/544</td><td>4</td><td>10.80 m</td><td>12.9%</td></tr>
-<tr><td>1.40 m</td><td>0.25 m/s</td><td>544/544</td><td>4</td><td>10.80 m</td><td>21.6%</td></tr>
-<tr><td>1.40 m</td><td>0.40 m/s</td><td>544/544</td><td>4</td><td>10.80 m</td><td>34.5%</td></tr>
+<tr><td>1.00 m</td><td>0.15 m/s</td><td>468/544</td><td>8</td><td>8.08 m</td><td>14.14%</td></tr>
+<tr><td>1.00 m</td><td>0.25 m/s</td><td>468/544</td><td>8</td><td>8.08 m</td><td>23.57%</td></tr>
+<tr><td>1.00 m</td><td>0.40 m/s</td><td>468/544</td><td>8</td><td>8.08 m</td><td>37.71%</td></tr>
+<tr><td>1.40 m</td><td>0.15 m/s</td><td>544/544</td><td>4</td><td>10.80 m</td><td>12.93%</td></tr>
+<tr><td>1.40 m</td><td>0.25 m/s</td><td>544/544</td><td>4</td><td>10.80 m</td><td>21.56%</td></tr>
+<tr><td>1.40 m</td><td>0.40 m/s</td><td>544/544</td><td>4</td><td>10.80 m</td><td>34.49%</td></tr>
 </tbody></table></div>
 <!-- END ROLLER RESULTS -->
       <figure class="archive">
         <img src="media/v1_1/base_distance_sweep.png" alt="Accepted sampled share and summed longest-run length versus base distance" loading="lazy">
         <figcaption>Base-distance sweep with the default tool. The length sums one longest sampled run per stroke.</figcaption>
       </figure>
+      <h3>Data and verification</h3>
       <ul class="downloads">
         <li><a href="data/v1_1/roller_check.json" download>Numerical report and stored joint coordinates</a></li>
         <li><a href="data/v1_1/stroke_velocities.csv" download>Per-stroke joint peaks and locations</a></li>
@@ -96,6 +98,16 @@ Wall samples at the 1.00 m base distance. The longest runs start at z = 0.74–0
         <li><a href="data/v1_1/stroke_segments.csv" download>Stroke segments</a></li>
         <li><a href="data/v1_1/continuity_breaks.csv" download>Continuity breaks</a></li>
       </ul>
+    </section>
+    <section id="limitations">
+      <h2>Limitations</h2>
+      <p class="scope">Clearance is checked at sampled poses against wall and floor planes using simplified arm and shaft capsules, a bracket box, and a roller cylinder. Swept motion, self-collision, complete KUKA link meshes, dynamics, and physical roller contact force are outside the study. The speed check covers interval averages. Instantaneous speeds, accelerations and motion between samples remain unvalidated.</p>
+      <p>The tool offset is a hypothesis based on the difference between two historical end frames. The roller and bracket dimensions are assumptions. See the <a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/configs/cell.yaml">cell configuration</a> for sources.</p>
+    </section>
+    <section id="learn">
+      <h2>Reproduce the study</h2>
+      <p>Start with the <a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator#reproduce-the-study">Python instructions</a> and <a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/docs/v1_1_status.md">verification report</a>. Use the <a href="research.html">Research Gallery</a> to explore the historical workspace and compare the independent joint and Cartesian trajectories.</p>
+      <p><a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/docs/learn/START_HERE.md">Learning path</a> · <a href="https://github.com/Masoudzavi/robotic-wall-painting-simulator/blob/main/docs/learn/EXERCISES.md">Student exercises</a></p>
     </section>
     <section id="errata">
       <h2>Errata and archived v1 example</h2>

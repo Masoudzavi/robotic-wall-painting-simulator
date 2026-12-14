@@ -302,7 +302,13 @@ def test_public_result_claims_match_generated_reports_and_keep_contribution_sect
     assert _block(page, SUMMARY_MARKERS) == render_summary(report, html=True)
     assert _block(page, ROLLER_MARKERS) == render_results(report, html=True)
     assert _block(page, BASELINE_MARKERS) == html.escape(baseline_caption(archived))
-    assert readme.splitlines().count("## My contribution") == 1
+    assert readme.splitlines().count("### My contribution") == 1
+    contribution = readme.split("### My contribution\n\n", 1)[1].split("\n## ", 1)[0].strip()
+    assert contribution == """I developed the original robotic wall-painting project during my MSc in Mechatronics Engineering at the University of Rome Tor Vergata in 2024.
+
+My work focused on robot kinematics, workspace analysis, trajectory planning, mathematical modelling, and simulation. I subsequently extended the project through KUKA model verification, constrained inverse kinematics, geometric clearance analysis, velocity-constrained path planning, and systematic feasibility studies.
+
+This repository represents the evolution of my original engineering work into a reproducible, technically documented, open-source robotics project."""
     assert "Longest sampled stroke length (summed)" in readme
     assert "interval-average rates" in readme and "interval-average rates" in page
 

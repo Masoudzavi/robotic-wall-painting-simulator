@@ -69,8 +69,8 @@ def distance_summary(report):
     if all(len(g) == 1 for g in groups):
         return (f"At {speed:.2f} m/s, all four strokes are uninterrupted only at isolated points "
                 f"in the sweep ({where}). These samples do not establish a distance threshold.")
-    return (f"At {speed:.2f} m/s, every height sample on all four strokes belongs to one accepted sequence per stroke "
-            f"at every tested base distance in {where}. The sweep makes no prediction between grid points.")
+    return (f"At a roller speed of {speed:.2f} m/s, all four strokes passed at every sampled height "
+            f"at {sum(map(len, groups))} tested base distances ({where}).")
 
 
 def _blocked_band(stroke):
@@ -112,20 +112,24 @@ def result_sentence(report):
         detail = ", ".join(f"stroke {i}: {_range_text(bounds)}" for i, bounds in enumerate(bands, 1))
         intro += f"The blocked height bands from clearance and joint limits are {detail}."
 
-    caveat = (f"under the stated geometry assumptions (capsule links, assumed {result['tool_length_m']:.2f} m "
-              f"tool and {config['tool_bracket_cross_section_m']['value'] * 1000:g} mm bracket)")
-    sweep = (
-        f"{distance_summary(report)} This holds {caveat}."
+    sweep = distance_summary(report)
+    distances = base_distance_cases(report)
+    spacing = distances[1]["wall_distance_m"] - distances[0]["wall_distance_m"]
+    assumptions = (
+        f"The sweep tested {len(distances)} base distances at {spacing:.2f} m intervals using capsule links, "
+        f"an assumed {result['tool_length_m']:.2f} m tool and an assumed "
+        f"{config['tool_bracket_cross_section_m']['value'] * 1000:g} mm square bracket."
     )
     wrist = (
         "The inner strokes pass in front of the robot, where |A5| approaches zero (a wrist singularity) "
         "and the need for faster wrist rotation can limit continuity at larger base distances."
     )
     secondary = (
-        f"At {result['wall_distance_m']:.2f} m, {result['feasible_share']:.1%} of sampled targets passed. "
-        "These checks describe sampled poses and adjacent steps."
+        f"At {result['wall_distance_m']:.2f} m, {result['feasible_samples']} of {result['sample_count']} "
+        f"targets passed ({result['feasible_share']:.1%}) across {result['uninterrupted_segment_count']} "
+        "separate sampled segments."
     )
-    return "\n\n".join((sweep, wrist, intro, secondary))
+    return "\n\n".join((sweep, assumptions, intro + " " + secondary, wrist))
 
 
 def render_summary(report, *, html=False):
@@ -193,8 +197,7 @@ def _result_note(report):
         f"At nominal contact, the shaft capsule alone has {gap * 1000:g} mm of wall clearance. "
         f"An assumed {section * 1000:g} mm square bracket fills the space from the shaft endpoint "
         "to the roller axis and is checked against both planes. The separate roller cylinder "
-        "is checked against the floor and allowed to touch the wall. "
-        f"The accepted targets form {result['uninterrupted_segment_count']} separate sampled stroke segments."
+        "is checked against the floor and allowed to touch the wall."
     )
 
 
@@ -354,8 +357,8 @@ def velocity_note(report):
         f"For each {config['sample_spacing_m']['value'] * 1000:g} mm interval, the checker subtracts the stored "
         "KUKA joint angles directly and divides the absolute differences by the travel time. "
         f"Each average rate must stay within {config['velocity_margin']['value']:.0%} of that joint’s "
-        "KUKA limit. Peak fractions use the full limits and include only accepted intervals. "
-        "These are interval-average rates. Instantaneous speed, acceleration and motion between samples remain unvalidated."
+        "KUKA limit. The table gives the highest of these interval-average rates as a fraction "
+        "of the corresponding joint limit across accepted intervals."
     )
 
 
@@ -378,14 +381,14 @@ def render_results(report, *, html=False):
     speeds = [
         (f"{case['wall_distance_m']:.2f} m", f"{case['roller_speed_m_s']:.2f} m/s",
          f"{case['feasible_samples']}/{case['sample_count']}", str(case["uninterrupted_segment_count"]),
-         f"{case['longest_sampled_stroke_length_sum_m']:.2f} m", _value(case["peak_velocity_fraction"], ".1%", ""))
+         f"{case['longest_sampled_stroke_length_sum_m']:.2f} m", _value(case["peak_velocity_fraction"], ".2%", ""))
         for case in speed_cases(report)
     ]
     method = (
-        f"The comparison uses the 2024 distance and {report['best_wall_distance_m']:.2f} m. "
-        f"At {default['roller_speed_m_s']:.2f} m/s, we rank distances by the sum of the longest runs, "
-        "breaking ties by the lowest peak velocity fraction and then the shortest distance. "
-        "The path search runs again at each speed."
+        f"At {default['roller_speed_m_s']:.2f} m/s, {report['best_wall_distance_m']:.2f} m ranks first "
+        "among the tested distances. The ranking maximizes the sum of the longest sampled runs, "
+        "then favors the lowest peak velocity fraction and finally the shorter distance. "
+        "The solver searches for a path at each speed."
     )
     offset_note = _offset_note(report)
     definition = ("Add the endpoint-to-endpoint length of the longest accepted sequence on each stroke. "

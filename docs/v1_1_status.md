@@ -76,7 +76,7 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 
 ### Joint peaks at 0.25 m/s
 
-For each 20 mm interval, the checker subtracts the stored KUKA joint angles directly and divides the absolute differences by the travel time. Each average rate must stay within 80% of that joint’s KUKA limit. Peak fractions use the full limits and include only accepted intervals. These are interval-average rates. Instantaneous speed, acceleration and motion between samples remain unvalidated.
+For each 20 mm interval, the checker subtracts the stored KUKA joint angles directly and divides the absolute differences by the travel time. Each average rate must stay within 80% of that joint’s KUKA limit. The table gives the highest of these interval-average rates as a fraction of the corresponding joint limit across accepted intervals.
 
 Each joint column gives its peak fraction and the corresponding start and end heights in metres.
 
@@ -124,9 +124,6 @@ The accepted-target percentage counts selected points within these segments. It 
 
 [Segment lengths and endpoints](data/v1_1/stroke_segments.csv) · [Exact break coordinates](data/v1_1/continuity_breaks.csv) · [Reviewed-run provenance](data/v1_1/reviewed_continuity.json)
 
-## Owner actions before release
+## Release scope
 
-1. Write the My contribution section.
-2. Confirm the hypothesized 300 mm tool offset and measure the actual bracket and roller geometry.
-3. Tell the three teammates and the lecturer that the errata discusses the group's 2024 code.
-4. Review the stacked pull requests and tag v1.1.0 after approval.
+The assumed tool offset, bracket and roller dimensions apply to this numerical study. Hardware calibration and measurements would be necessary to evaluate a physical implementation. The [project attribution](../ATTRIBUTION.md) and [coursework errata](errata.md) document the historical sources.

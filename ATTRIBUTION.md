@@ -27,4 +27,4 @@ Do not copy third-party source files, graphics, CAD or model meshes without chec
 
 ## Rights and public-release check
 
-The owner previously approved publication of the reconstruction, the stated group credits and reuse of the coursework’s numeric inputs. The [historical errata](docs/errata.md#findings-in-the-2024-coursework-code) summarizes findings from those sources. Confirm permission for that specific text before the v1.1.0 release. The MIT license covers the new reconstruction. The original shared source materials are private.
+The owner approved publication of the reconstruction, the stated group credits and the reuse of the coursework’s numeric inputs. On 14 December 2026, the owner separately confirmed permission to publish the [historical errata](docs/errata.md#findings-in-the-2024-coursework-code), including the findings about the 2024 MATLAB and dynamics sources. The original shared files, images and documents remain private. The MIT license covers the new reconstruction.

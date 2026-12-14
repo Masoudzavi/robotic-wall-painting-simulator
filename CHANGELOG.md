@@ -8,7 +8,7 @@
 - Added coursework errata alongside the historical examples and the original Group 9 credit.
 - Checked interval-average joint velocities directly from stored KUKA coordinates and exported those coordinates for every study case.
 
-## Unreleased — Research Gallery v2
+## Research Gallery v2
 
 - Added source-informed 3D workspace, XZ slice, FK reference chain, target overlay, joint trajectory, Cartesian trajectory, 3D Cartesian route and source-model comparison.
 - Added documented parameter variants (`d6` and alternate DH twist signs) and historical A/S/B/O/C/H waypoint values.
