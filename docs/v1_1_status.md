@@ -18,7 +18,7 @@ B1 review is [PR #3](https://github.com/Masoudzavi/robotic-wall-painting-simulat
 | Numerical gate | Result | Measured evidence |
 | --- | --- | --- |
 | Full-pose IK | PASS | Worst position error 1.80e-15 m and orientation error 1.78e-15 rad. |
-| Joint margin | PASS | Smallest accepted margin 5.017°. Gate 5°. |
+| Joint margin | PASS | Minimum at the default setting 5.017°. Minimum across 25 cases 5.006°. Gate 5°. |
 | Clearance and counts | PASS | 468/544 feasible. 32 joint-limit, 44 clearance, 0 continuity and 0 no-IK failures. Minimum accepted clearance 0.020 m. Largest accepted joint step 6.79°. 8 uninterrupted sampled segments. |
 | Sampled joint velocities | PASS | Highest accepted fraction across all cases 37.71%. Gate 80% per joint. Step size is diagnostic only. |
 | Stored joint coordinates | PASS | 12,124 intervals checked across 25 cases. The replay of the reviewed wrapped selector had 38 wraparound intervals. The release check uses stored coordinates directly. |

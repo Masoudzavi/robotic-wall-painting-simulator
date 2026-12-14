@@ -253,6 +253,8 @@ def render_status_gates(report):
     orientation_error = _value(result["worst_orientation_error_rad"], ".2e", " rad")
     gap = _value(result["minimum_accepted_clearance_m"], ".3f", " m")
     joint_margin = result["minimum_accepted_joint_limit_margin_deg"]
+    case_margins = [case["minimum_accepted_joint_limit_margin_deg"] for case in report["sensitivity"]]
+    study_margin = min((m for m in case_margins if m is not None), default=None)
     margin_limit = config["joint_margin_deg"]["value"]
     # Re-expressing radians in degrees can add floating-point roundoff.
     joint_passes = joint_margin is None or joint_margin + 1e-10 >= margin_limit
@@ -261,7 +263,8 @@ def render_status_gates(report):
         ("Full-pose IK", "PASS" if pose_passes else "FAIL",
          f"Worst position error {position_error} and orientation error {orientation_error}."),
         ("Joint margin", "PASS" if joint_passes else "FAIL",
-         f"Smallest accepted margin {_value(joint_margin, '.3f', '°')}. Gate {margin_limit:g}°."),
+         f"Minimum at the default setting {_value(joint_margin, '.3f', '°')}. "
+         f"Minimum across {len(case_margins)} cases {_value(study_margin, '.3f', '°')}. Gate {margin_limit:g}°."),
         ("Clearance and counts", "PASS" if clearance_passes else "FAIL",
          f"{result['feasible_samples']}/{result['sample_count']} feasible. "
          f"{counts.get('joint_limit', 0)} joint-limit, {counts.get('clearance', 0)} clearance, "

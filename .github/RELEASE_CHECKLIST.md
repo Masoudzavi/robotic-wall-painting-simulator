@@ -1,27 +1,16 @@
-# Publication gate — review before setting repository Public
+# v1.1.0 release checklist
 
-The repo is technically **prepared for GitHub publication as an educational simulation**. It is not a hardware-ready robot system. Before publishing, please personally check:
+## Before merging
 
-- [ ] I have reviewed the generated code and documentation, and I am comfortable presenting the 2026 reconstruction as AI-assisted work I have evaluated.
-- [ ] The original Group 9 credits, project date and lecturer's name are accurate.
-- [ ] The academic project/collaborator terms permit describing the problem and using the numeric parameters. The original team files and classmates' assets are **not** included here.
-- [ ] The hypothetical 0.8 × 2.8 m wall is the intended example (the later summary's 7.0 m width is deliberately not adopted).
-- [ ] The public README is not being used to imply a physical roller prototype, true KUKA model calibration, measured 2 N contact force, 9 kg payload testing or collision-safe execution.
-- [ ] I have checked any external software/dependency/license notices that may apply to my distribution.
-- [ ] I have not uploaded passwords, private data, paid PDFs, classmates' unpublished source, or restricted CAD/models.
-- [ ] I confirmed the prepared GitHub account `Masoudzavi` is mine and tested all website links after deployment.
-- [ ] I have run `python -m pytest` and `python -m wall_painting.release --out docs` successfully.
+- [ ] Verify the [group credits and publication permissions](../ATTRIBUTION.md) and the [historical errata](../docs/errata.md). Keep original shared files private.
+- [ ] Confirm the [owner’s contribution](../README.md#my-contribution) and the scope of the software reconstruction.
+- [ ] Check the vendored [KUKA model and licence](../third_party/kuka/README.md) against the pinned source.
+- [ ] Follow the [reproduction instructions](../README.md#reproduce-the-study). Compare the [numerical report](../docs/v1_1_status.md), figures, data and sampled-motion limitations with the candidate.
+- [ ] Verify Python 3.11 and 3.12 checks on the final candidate and obtain the owner’s approval for the merge.
 
-## Personalize before publishing
+## After merging
 
-1. Choose a GitHub repository name, recommended: `robotic-wall-painting-simulator`.
-2. Website and documentation links have been prepared for `Masoudzavi`. If the actual publishing account changes, replace all occurrences of `Masoudzavi` in this repository before publication.
-3. Optionally add your LinkedIn, academic CV, or researcher ID (only confirmed links).
-4. Set a clear GitHub repository description and topic tags.
-5. Verify public attribution. If you need permission from teammates for releasing derivative source or figures, ask before setting the repo public.
-
-## Publish
-
-Review the [v1.1 status and owner actions](../docs/v1_1_status.md). The existing GitHub Pages workflow deploys the docs directory after the approved changes reach the default branch.
-
-**The archive provided with this project is not itself a GitHub repository.** Unzip its contents, run `git init`, and push to GitHub when you've reviewed the publication gate.
+- [ ] Verify the merge commit, CI and GitHub Pages deployment.
+- [ ] Check the live study and gallery at desktop and mobile widths, including all figures, controls, lessons and downloads.
+- [ ] Check version consistency in pyproject.toml, CITATION.cff and CHANGELOG.md before tagging the verified commit. Preserve the archived v1.0-coursework-demo tag.
+- [ ] Publish and verify the release notes, then update the featured project on the GitHub profile.
