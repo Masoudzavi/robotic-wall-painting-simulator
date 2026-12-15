@@ -10,13 +10,13 @@
 
 ## Modern reconstruction (2026)
 
-- The files under `src/wall_painting/`, `tests/`, `docs/index.html`, `docs/app.js`, and generated figures/data constitute new software/documentation built from the problem specification and the recorded DH parameters, with AI assistance.
-- The source-derived DH table is an educational approximation, not verified as equivalent to the manufacturer's robot model.
+- The files under `src/wall_painting/`, `tests/`, `docs/index.html`, `examples/legacy/app.js`, and generated figures/data constitute new software/documentation built from the problem specification and the recorded DH parameters, with AI assistance.
+- The v1.1 reconciliation checks the 153 mm standard-DH chain against the pinned KUKA tool0 pose. The reconstructed roller, bracket and clearance geometry use separate assumptions.
 - The new state machine, browser interaction and generated visualizations are explicitly *2026 additions*; they must not be presented as original 2024 implemented features.
 - The [Research Gallery source inventory](docs/original_coursework/PROVENANCE_AND_RIGHTS.md) maps the historical workspace and waypoint inputs to the new AI-assisted calculations, figures, and lessons.
-- No original course slide, proprietary CAD export, Inventor render, company logo, mesh or third-party source code is incorporated in this repository.
+- The repository omits original course slides, source documents, CAD exports, Inventor renders and meshes. The [vendored KUKA robot description](third_party/kuka/README.md) carries its upstream Apache 2.0 license and source record.
 
-## Studied references (links only; no repository code copied)
+## Studied references
 
 - KUKA ROS robot descriptions: https://github.com/kuka-ros/kuka_robot_descriptions
 - Six-axis robotics simulation: https://github.com/jams286/robot_arm_6dof
@@ -27,4 +27,4 @@ Do not copy third-party source files, graphics, CAD or model meshes without chec
 
 ## Rights and public-release check
 
-The uploader/repository owner should verify the ability to publicly reuse source-derived coursework material and group credits. The MIT license applies to **this new reconstruction**; it is not a statement that the group licensed the original 2024 decks, proprietary CAD resources or other people's work.
+The owner approved publication of the reconstruction, the stated group credits and the reuse of the coursework’s numeric inputs. On 14 December 2026, the owner separately confirmed permission to publish the [historical errata](docs/errata.md#findings-in-the-2024-coursework-code), including the findings about the 2024 MATLAB and dynamics sources. The original shared files, images and documents remain private. The MIT license covers the new reconstruction.

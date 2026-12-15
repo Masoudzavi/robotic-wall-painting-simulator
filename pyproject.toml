@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robotic-wall-painting-simulator"
-version = "1.0.0"
-description = "Reproducible educational 6R wall-painting coursework reconstruction: FK/IK, geometric raster planning and deterministic task recovery."
+version = "1.1.0"
+description = "Reproducible KUKA wall-painting study with full-pose inverse kinematics, sampled clearance and joint velocity checks, and base-distance sensitivity analysis."
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Masoud Esmaeili"}]

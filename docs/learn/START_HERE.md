@@ -30,10 +30,12 @@ py -3.11 -m venv .venv
 
 For macOS/Linux, use `python3 -m venv .venv` and replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`. You can also activate the environment and use `python` directly.
 
-Generate the full reproducible set of metrics, figures and animations with:
+With the environment active, run these commands to reproduce the archived examples, historical Research Gallery, and corrected roller study, respectively.
 
 ```bash
 python -m wall_painting.release --out docs
+python -m wall_painting.research_gallery --out docs
+python scripts/run_roller_check.py --workers 4
 ```
 
 The **Python code is the calculation engine**, and the static website in `docs/` is a separately implemented visualization. GitHub Pages does not execute Python on the server.
